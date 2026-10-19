@@ -1,51 +1,169 @@
-/* Contenedor principal que centra la tarjeta en la pantalla */
+/* ==================================================
+   1. CONTENEDOR PRINCIPAL Y FONDO PROFUNDO
+   ================================================== */
+
+@use "sass:string";
+
 .login-wrapper {
+  position: relative;
   display: flex;
-  justify-content: center;
+  justify-content: center; 
   align-items: center;
-  height: 100vh;
-  background-color: #f0f2f5; /* Un gris muy claro de fondo */
-  /* Mantén los estilos que ya tengas aquí (como display: flex, align-items: center, etc.) */
-  min-height: 100vh; 
+  min-height: 100vh;
   width: 100%;
-
-  /* Definimos un gradiente con varios tonos de azul (incluyendo el de tu tabla) */
-  background: linear-gradient(-45deg, #0d47a1, #1976d2, #8ce1f6, #42a5f5);
+  overflow: hidden;
   
-  /* Hacemos el fondo mucho más grande que la pantalla para poder moverlo */
-  background-size: 400% 400%;
-  
-  /* Aplicamos la animación infinita */
-  animation: moverGradiente 12s ease infinite;
+  /* Gradiente profundo inspirado en la imagen */
+  background: radial-gradient(ellipse at bottom, #528de6 0%, #021B42 100%);
 }
 
-/* Definimos el movimiento del fondo */
-@keyframes moverGradiente {
-  0% {
-    background-position: 0% 50%;
+/* ==================================================
+   2. SISTEMA DE PARTÍCULAS (SCSS)
+   ================================================== */
+.background-animation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1; /* Detrás de la tarjeta */
+  overflow: hidden;
+}
+
+/* Función SCSS para crear múltiples partículas aleatorias con box-shadow */
+@function multiple-box-shadow($n) {
+  $value: '#{random(2000)}px #{random(2000)}px #FFF';
+  @for $i from 2 through $n {
+    $value: '#{$value}, #{random(2000)}px #{random(2000)}px #FFF';
   }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
+  @return string.unquote($value); 
+}
+
+$shadows-small:  multiple-box-shadow(700);
+$shadows-medium: multiple-box-shadow(200);
+$shadows-big:    multiple-box-shadow(100);
+
+.particles {
+  width: 1px;
+  height: 1px;
+  background: transparent;
+  box-shadow: $shadows-small;
+  animation: animStar 50s linear infinite;
+  opacity: 0.5;
+
+  &:after {
+    content: " ";
+    position: absolute;
+    top: 2000px;
+    width: 1px;
+    height: 1px;
+    background: transparent;
+    box-shadow: $shadows-small;
   }
 }
 
-/* La tarjeta principal: flexbox divide la pantalla en dos columnas */
+.particles2 {
+  width: 2px;
+  height: 2px;
+  background: transparent;
+  box-shadow: $shadows-medium;
+  animation: animStar 100s linear infinite;
+  opacity: 0.6;
+
+  &:after {
+    content: " ";
+    position: absolute;
+    top: 2000px;
+    width: 2px;
+    height: 2px;
+    background: transparent;
+    box-shadow: $shadows-medium;
+  }
+}
+
+.particles3 {
+  width: 3px;
+  height: 3px;
+  background: transparent;
+  box-shadow: $shadows-big;
+  animation: animStar 150s linear infinite;
+  opacity: 0.8;
+
+  &:after {
+    content: " ";
+    position: absolute;
+    top: 2000px;
+    width: 3px;
+    height: 3px;
+    background: transparent;
+    box-shadow: $shadows-big;
+  }
+}
+
+@keyframes animStar {
+  from { transform: translateY(0px); }
+  to   { transform: translateY(-2000px); }
+}
+
+/* ==================================================
+   3. ONDAS BRILLANTES INFERIORES
+   ================================================== */
+.wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 250px;
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 -10px 30px rgba(0, 150, 255, 0.2);
+  border-radius: 40%;
+  transform-origin: 50% 50%;
+}
+
+.wave1 {
+  animation: drift 15s infinite linear;
+  z-index: 1;
+}
+
+.wave2 {
+  animation: drift 25s infinite linear;
+  background: rgba(255, 255, 255, 0.02);
+  z-index: 2;
+  bottom: -20px;
+}
+
+.wave3 {
+  animation: drift 35s infinite linear;
+  background: rgba(255, 255, 255, 0.01);
+  z-index: 3;
+  bottom: -40px;
+}
+
+@keyframes drift {
+  from { transform: translateX(-25%) rotate(0deg); }
+  to   { transform: translateX(-25%) rotate(360deg); }
+}
+
+/* ==================================================
+   4. TU TARJETA ORIGINAL
+   ================================================== */
 .login-split-card {
   display: flex;
-  width: 900px; /* Ancho fijo para un diseño elegante */
+  width: 900px;
   max-width: 90%;
-  border-radius: 12px; /* Esquinas redondeadas suaves */
-  overflow: hidden; /* Asegura que los paneles interiores no se salgan */
+  border-radius: 12px;
+  overflow: hidden;
   background-color: white;
+  z-index: 10; /* Asegura que la tarjeta esté POR ENCIMA de las partículas */
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
 }
 
 /* Panel Izquierdo: Azul vibrante */
 .panel-left {
-  flex: 1; /* Ocupa el 50% del ancho */
-  background-color: #277af7; /* El azul vibrante de image_12.png */
+  flex: 1;
+  /* Gradiente semitransparente superpuesto a la imagen */
+  background: linear-gradient( rgba(39, 122, 247, 0.85),rgba(39, 122, 247, 0.95)), url('/assets/trolebus.png') center/cover no-repeat;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -54,12 +172,11 @@
 }
 
 .welcome-text-container {
-  /* text-align: center; */
   display: flex;
-  flex-direction: column; /* Apila los elementos verticalmente */
-  align-items: center;    /* Centra los elementos horizontalmente */
-  justify-content: center;/* Centra los elementos verticalmente */
-  gap: 30px;              /* Espacio de separación entre el texto y el logo */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
   height: 100%;
 }
 
@@ -67,20 +184,20 @@
   font-size: 3rem;
   font-weight: 700;
   margin-bottom: 0;
+  color: white;
 }
 
-/* Estilos para controlar el tamaño de tu logo */
 .welcome-logo {
-  max-width: 70%; /* Evita que la imagen se salga del contenedor si es muy grande */
-  width: 250px;   /* Puedes ajustar este valor según qué tan grande quieras que se vea */
+  max-width: 70%;
+  width: 250px;
   height: auto;
   object-fit: contain;
 }
 
-/* Panel Derecho: Gris claro con el formulario */
+/* Panel Derecho: Gris claro */
 .panel-right {
-  flex: 1; /* Ocupa el 50% del ancho */
-  background-color: #f8f9fc; /* Gris claro de image_12.png */
+  flex: 1;
+  background-color: #f8f9fc; // Gris claro
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -90,7 +207,7 @@
 
 .form-container {
   width: 100%;
-  max-width: 350px; /* Centra y limita el ancho del formulario */
+  max-width: 350px;
   text-align: center;
 }
 
@@ -101,19 +218,18 @@
   color: #333;
 }
 
-/* Nuevo Grupo de Entrada CSS: ícono dentro de cuadro sólido */
 .custom-input-group {
   display: flex;
   align-items: center;
-  background-color: #e2e6ea; /* Gris sólido de image_12.png */
-  border: 1px solid #e2e6ea; /* Borde del mismo color para un efecto de cuadro sólido */
-  border-radius: 8px; /* Redondeado suave */
+  background-color: #e2e6ea;
+  border: 1px solid #e2e6ea;
+  border-radius: 8px;
   padding: 0.5rem 1rem;
   margin-bottom: 1rem;
 }
 
 .custom-input-group mat-icon {
-  color: #6c757d; /* Ícono gris */
+  color: #6c757d;
   margin-right: 0.5rem;
 }
 
@@ -126,42 +242,134 @@
   padding: 0.25rem;
 }
 
-/* Estilo para los placeholders personalizados */
 .custom-input-group input::placeholder {
   color: #6c757d;
   opacity: 0.8;
 }
 
-/* Estilo para quitar el borde de Material cuando está enfocado */
 .custom-input-group input:focus {
   outline: none;
 }
 
-/* Botón de login personalizado */
 .login-button {
   width: 100%;
   padding: 0.75rem;
   font-size: 1.2rem;
   border-radius: 8px;
-  background-color: #ffffff; /* Azul vibrante */
-  color: rgb(54, 124, 253);
+  background-color: #277af7; /* Azul */
+  color: white;
   margin-top: 1rem;
+  border: none;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
 }
 
-/* Texto de copyright en la parte inferior */
+.login-button:hover:not([disabled]) {
+  background-color: #43a822 !important; /* Cambia el color al pasar el ratón */
+  color: white !important;
+}
+
 .copyright-text {
   font-size: 0.9rem;
   color: #6c757d;
   margin-top: 3rem;
 }
 
-/* Opcional: Agrega una transición suave para que el cambio de color no sea tan brusco */
-.login-button {
-  transition: background-color 0.3s ease;
+/* ==================================================
+   5. EFECTO DE LLAVES FLOTANTES TIPO BURBUJAS
+   ================================================== */
+.floating-keys {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  z-index: 2; /* Sobre el fondo, pero debajo de la tarjeta principal (z-index: 10) */
+  pointer-events: none; /* No interfieren con el formulario */
 }
 
-/* Aplica el verde en el hover, solo si el botón NO está deshabilitado */
-.login-button:hover:not([disabled]) {
-  background-color: #28a745 !important; /* Código hexadecimal para un verde de confirmación/éxito */
-  color: white !important; /* Asegura que el texto siga siendo blanco y legible */
+.floating-keys li {
+  position: absolute;
+  display: block;
+  list-style: none;
+  
+  background-image: url('/assets/reparacion.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  
+  bottom: -150px; /* Comienzan escondidas abajo */
+  opacity: 0.15;  /* Efecto de marca de agua tenue */
+  
+  animation: floatUp 25s linear infinite;
+}
+
+/* Configuramos tamaños, posiciones horizontales y tiempos distintos para las 6 llaves */
+.floating-keys li:nth-child(1) {
+  left: 10%;
+  width: 80px;
+  height: 80px;
+  animation-delay: 0s;
+  animation-duration: 18s;
+}
+
+.floating-keys li:nth-child(2) {
+  left: 25%;
+  width: 50px;
+  height: 50px;
+  animation-delay: 4s;
+  animation-duration: 22s;
+  opacity: 1.1; 
+}
+
+.floating-keys li:nth-child(3) {
+  left: 55%;
+  width: 110px;
+  height: 110px;
+  animation-delay: 7s;
+  animation-duration: 25s;
+}
+
+.floating-keys li:nth-child(4) {
+  left: 75%;
+  width: 60px;
+  height: 60px;
+  animation-delay: 2s;
+  animation-duration: 19s;
+}
+
+.floating-keys li:nth-child(5) {
+  left: 85%;
+  width: 90px;
+  height: 90px;
+  animation-delay: 10s;
+  animation-duration: 28s;
+}
+
+.floating-keys li:nth-child(6) {
+  left: 40%;
+  width: 45px;
+  height: 45px;
+  animation-delay: 14s;
+  animation-duration: 21s;
+}
+
+/* Animación de subida y rotación suave */
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 2.5; 
+  }
+  90% {
+    opacity: 2.5;
+  }
+  100% {
+    transform: translateY(-120vh) rotate(360deg);
+    opacity: 0; 
+  }
 }

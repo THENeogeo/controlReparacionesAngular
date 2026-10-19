@@ -1,0 +1,161 @@
+<div id="game-wrapper" #gameWrapper>
+    
+    <!--  PAISAJE CSS -->
+    <!-- Sol -->
+    <div class="scenery-sun"></div>
+    
+    <!-- Nubes -->
+    <div class="sky-decoration" aria-hidden="true">
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="cloud c3"></div>
+        <div class="cloud c4"></div>
+        <div class="cloud c5"></div>
+    </div>
+
+    <!-- Montañas -->
+    <div class="scenery-mountains">
+        <div class="mountain m1"></div>
+        <div class="mountain m2"></div>
+        <div class="mountain m3"></div>
+    </div>
+
+    <!-- Ciudad -->
+    <div class="scenery-city"></div>
+
+    <!-- Bosque y Árboles -->
+    <div class="scenery-forest-back"></div>
+    <div class="scenery-forest-front"></div>
+
+    <!-- Vías del tren y Suelo -->
+    <div class="scenery-train-tracks"></div>
+    <div class="scenery-ground">
+        <!-- Piedras -->
+        <div class="stone" style="left: 25%;"></div>
+        <div class="stone" style="left: 68%;"></div>
+        <!-- Pasto -->
+        <div class="grass-tuft" style="left: 15%;"></div>
+        <div class="grass-tuft" style="left: 35%;"></div>
+        <div class="grass-tuft" style="left: 55%;"></div>
+        <div class="grass-tuft" style="left: 80%;"></div>
+    </div>
+    <!-- Arbustos oscuros al frente -->
+    <div class="scenery-bushes-front"></div>
+
+    <!-- Canvas para el tren -->
+    <canvas id="background-canvas" #backgroundCanvas></canvas>
+
+    <!-- Canvas de Física -->
+    <div id="canvas-container" #canvasContainer></div>
+
+    <!-- Interfaz de Usuario -->
+    <div id="ui-layer">
+        <!-- Panel Izquierdo -->
+        <div id="top-left-panel" class="panel">
+            <div class="game-title">
+                <div class="game-icon">
+                    <img src="assets/ste.png" alt="STE" style="width: 24px; filter: brightness(0) invert(1);" onerror="this.style.display='none'">
+                    <i class="fa fa-bullseye" *ngIf="!score"></i>
+                </div>
+                <div>
+                    <h1>Tiro con Resortera</h1>
+                    <!-- Mostrar el nombre de usuario dinámicamente -->
+                    <div class="subtitle">Jugador: {{ nombreUsuario }}</div>
+                </div>
+            </div>
+
+            <!-- (Stats container se queda igual) -->
+            <div class="stats-container">
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon text-warning"><i class="fa fa-star"></i></div>
+                        <div class="stat-content">
+                            <span class="stat-label">Puntos</span>
+                            <div class="stat-value"><span class="val-red">{{ score }}</span><small>/ {{ winningScore }}</small></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon text-secondary"><i class="fa fa-meteor"></i></div>
+                        <div class="stat-content">
+                            <span class="stat-label">Tiros</span>
+                            <div class="stat-value"><span class="val-orange">{{ shotsLeft }}</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card timer-card">
+                    <div class="stat-icon text-dark"><i class="fa fa-stopwatch"></i></div>
+                    <div class="stat-content">
+                        <span class="stat-label">Tiempo</span>
+                        <div class="stat-value"><span class="val-dark">{{ timerDisplay }}</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- (Instrucciones igual) -->
+            <div class="instructions">
+                <div class="inst-item">
+                    <i class="fa fa-bullseye inst-icon text-danger"></i>
+                    <p><strong>Apunta:</strong> Arrastra la pelota y suelta.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones Superiores -->
+        <div id="top-action-buttons">
+
+            <!-- Botón de reinicio -->
+            <button class="action-btn" (click)="initGame()"><i class="fa fa-sync-alt"></i> Reiniciar</button>
+            
+            <!-- Botón para abrir la tabla de posiciones -->
+            <button class="action-btn" (click)="mostrarLeaderboard = true"><i class="fa fa-trophy"></i> Posiciones</button>
+
+            <!-- Botón de regresar -->
+            <button class="action-btn" onclick="window.location.href='/dashboard'"><i class="fa fa-trophy"></i> Regresar</button>
+
+        </div>
+
+        <!-- Feedback flotante -->
+        <div id="feedback" [class.show]="showFeedbackMsg">{{ feedbackText }}</div>
+
+        <!-- ============================================== -->
+        <!-- MODAL DE TABLA DE POSICIONES (Leaderboard) -->
+        <!-- ============================================== -->
+        <div class="leaderboard-overlay" *ngIf="mostrarLeaderboard">
+            <div class="leaderboard-modal">
+                <div class="modal-header">
+                    <h2>🏆 Mejores Tiempos</h2>
+                    <button class="close-btn" (click)="mostrarLeaderboard = false"><i class="fa fa-times"></i></button>
+                </div>
+                
+                <div class="table-container">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Top</th>
+                                <th>Jugador</th>
+                                <th>Tiempo (s)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Se recorre la lista del backend. Se resalta si el usuario en la tabla es el que está jugando -->
+                            <tr *ngFor="let jugador of leaderboardData; let i = index" [class.current-user]="jugador.username === nombreUsuario">
+                                <td>#{{ i + 1 }}</td>
+                                <td>
+                                    {{ jugador.username }} 
+                                    <span *ngIf="jugador.username === nombreUsuario" style="color: #0284c7; font-weight: bold;">(Tú)</span>
+                                </td>
+                                <td><strong>{{ jugador.tiempoSegundos }}</strong> seg</td>
+                            </tr>
+                            <tr *ngIf="leaderboardData.length === 0">
+                                <td colspan="3" class="text-center">Aún no hay puntajes registrados.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <button class="btn-primary-modal" (click)="mostrarLeaderboard = false; initGame()">Jugar de nuevo</button>
+            </div>
+        </div>
+
+    </div>
+</div>
