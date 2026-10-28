@@ -237,28 +237,32 @@
                 )
               }}
             </td>
+            
             <!-- Acciones -->
-            <td class="text-center justify-content-center">
-              <!-- Editar -->
-              <button
-                type="button"
-                class="btn btn-sm btn-warning me-2 text-dark"
-                title="Editar"
-                aria-label="Editar"
-                (click)="abrirModalEditar(reparacion.idReparacion)">
-                <!-- <i class="fa fa-edit"></i> -->
-                <i class="fa fa-pencil"></i>
-              </button>
-              <!-- Eliminar -->
-              <button
-                type="button"
-                class="btn btn-sm btn-danger text-white"
-                title="Eliminar"
-                aria-label="Eliminar"
-                (click)="seleccionarReparacion(reparacion)"> 
-                <!-- <i class="fa fa-trash"></i> -->
-                 <i class="fa fa-trash"></i>  
-              </button>
+            <td class="align-middle">
+              <div class="d-flex justify-content-center gap-2">
+                <!-- Editar -->
+                <button
+                  type="button"
+                  class="btn btn-sm btn-warning text-dark d-flex align-items-center justify-content-center shadow-sm"
+                  style="width: 32px; height: 32px;"
+                  title="Editar"
+                  aria-label="Editar"
+                  (click)="abrirModalEditar(reparacion.idReparacion)">
+                  <i class="fa fa-pencil"></i>
+                </button>
+                
+                <!-- Eliminar -->
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger text-white d-flex align-items-center justify-content-center shadow-sm"
+                  style="width: 32px; height: 32px;"
+                  title="Eliminar"
+                  aria-label="Eliminar"
+                  (click)="seleccionarReparacion(reparacion)"> 
+                  <i class="fa fa-trash"></i>  
+                </button>
+              </div>
             </td>
             
           </tr>

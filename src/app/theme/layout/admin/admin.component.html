@@ -1,56 +1,55 @@
 <div class="admin-layout-container">
   <header class="bg-primary text-white p-3 shadow-sm d-flex justify-content-between align-items-center">
     
-    <div class="d-flex align-items-center gap-3">
-      <img src="assets/ste.png" alt="Logo STE" class="ste-logo">
+    <div class="d-flex align-items-center">
+      <div class="d-flex justify-content-center" style="width: 234px;">
+        <img src="assets/ste.png" alt="Logo STE" class="ste-logo">
+      </div>
+
       <h4 class="m-0 fw-bold">Control de Reparaciones</h4>
     </div>
 
-    <!-- Menú de usuario desplegable -->
-    <div class="position-relative">
+    <!-- Contenedor derecho: Modo oscuro y Perfil de usuario -->
+    <div class="d-flex align-items-center gap-3 position-relative">
       
+      <!-- Botón (Toggle) para el Modo Oscuro -->
+      <label class="theme-switch" title="Activar modo oscuro">
+        <input type="checkbox" id="darkModeToggle" (change)="toggleDarkMode($event)">
+        <div class="slider round">
+          <i class="fa fa-sun sun-icon"></i>
+          <i class="fa fa-moon moon-icon"></i>
+        </div>
+      </label>
+
       <!-- Botón tipo píldora con el avatar y el nombre -->
       <button 
         class="btn btn-primary text-white d-flex align-items-center gap-2 border-0 shadow-none px-3 py-1 rounded-pill" 
         style="background-color: rgba(255, 255, 255, 0.15);"
         (click)="menuPerfilAbierto = !menuPerfilAbierto">
         
-        <!-- Ícono de avatar -->
-        <div class="d-flex justify-content-center align-items-center bg-white text-primary rounded-circle shadow-sm" style="width: 32px; height: 32px;">
-            <i class="fa fa-user"></i>
+        <!-- Imagen de avatar -->
+        <div class="d-flex justify-content-center align-items-center bg-white rounded-circle shadow-sm overflow-hidden" style="width: 32px; height: 32px;">
+            <img src="assets/avatar.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
         </div>
         
         <!-- Nombre de usuario -->
         <span class="fw-semibold" style="letter-spacing: 0.3px;">{{ nombreUsuario }}</span>
-        
-        <!-- Flecha de despliegue -->
-        <i class="fa ms-1" [ngClass]="menuPerfilAbierto ? 'fa-chevron-up' : 'fa-chevron-down'" style="font-size: 0.8rem;"></i>
       </button>
 
-      <!-- Tarjeta flotante -->
+      <!-- Tarjeta flotante del menú de usuario -->
       <div 
         class="dropdown-menu dropdown-menu-end shadow mt-2" 
         [class.show]="menuPerfilAbierto" 
         [style.display]="menuPerfilAbierto ? 'block' : 'none'"
-        style="position: absolute; right: 0; min-width: 220px; z-index: 1050;">
+        style="position: absolute; right: 0; top: 100%; min-width: 200px; z-index: 1050;">
         
-        <!-- Información extra del usuario -->
-        <!-- <div class="px-4 py-3 border-bottom bg-light rounded-top text-center"> -->
-          <!-- Hacemos el avatar más grande adentro del menú -->
-          <!-- <div class="d-inline-flex justify-content-center align-items-center bg-primary text-white rounded-circle mb-2 shadow-sm" style="width: 48px; height: 48px;">
-            <i class="fa fa-user fs-4"></i>
-          </div> -->
-          <!-- <small class="text-muted d-block fw-semibold" style="font-size: 0.75rem;">SESIÓN INICIADA</small>
-          <span class="fw-bold text-dark fs-6">{{ nombreUsuario }}</span>
-        </div> -->
-        
-        <!-- Opciones del menú -->
-        <div class="py-2">
-          <button class="dropdown-item py-2 text-danger fw-semibold d-flex align-items-center" (click)="cerrarSesion()">
-            <i class="fa fa-sign-out-alt me-3 fs-5"></i> Cerrar Sesión
+        <div class="py-1">
+          <button class="dropdown-item py-2 text-danger fw-semibold d-flex align-items-center justify-content-center gap-2" (click)="cerrarSesion()">
+            <i class="fa fa-sign-out-alt fs-5"></i> Cerrar Sesión
           </button>
         </div>
       </div>
+
     </div>
     
     <!-- Fondo invisible para cerrar el menú al hacer clic fuera de él -->
@@ -68,8 +67,13 @@
       <p class="fw-bold text-uppercase mb-3" style="letter-spacing: 1px;">Menú</p>
       
       <ul class="nav flex-column gap-2">
+        
+        <!-- Inicio -->
         <li class="nav-item">
-          <a class="nav-link text-white" href="/dashboard">Inicio</a>
+          <a class="nav-link text-white d-flex align-items-center" href="/dashboard">
+            <i class="fas fa-home me-3" style="width: 20px; text-align: center;"></i>
+            <span>Inicio</span>
+          </a>
         </li>
 
         <!-- Reparaciones  -->
@@ -77,19 +81,24 @@
           <a class="nav-link text-white d-flex justify-content-between align-items-center" 
             style="cursor: pointer;" 
             (click)="menuAdminAbierto = !menuAdminAbierto">
-            <span>Reparaciones</span>
-            <i class="fa" [ngClass]="menuAdminAbierto ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+            <div class="d-flex align-items-center">
+              <i class="fas fa-wrench me-3" style="width: 20px; text-align: center;"></i>
+              <span>Reparaciones</span>
+            </div>
+            <i class="fas" [ngClass]="menuAdminAbierto ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
           </a>
 
-          <ul class="nav flex-column ms-3 mt-1" *ngIf="menuAdminAbierto">
+          <!-- Submenú Reparaciones -->
+          <ul class="nav flex-column ms-4 mt-1" *ngIf="menuAdminAbierto">
             <li class="nav-item">
-              <a class="nav-link text-white" href="/registrar-reparacion">Registrar reparación</a>
+              <a class="nav-link text-white d-flex align-items-center py-1" href="/registrar-reparacion">
+                <i class="fas fa-plus-circle me-2" style="font-size: 0.75rem;"></i> Registrar
+              </a>
             </li>
-          </ul>
-
-          <ul class="nav flex-column ms-3 mt-1" *ngIf="menuAdminAbierto">
             <li class="nav-item">
-              <a class="nav-link text-white" href="/reparaciones">Reparaciones</a>
+              <a class="nav-link text-white d-flex align-items-center py-1" href="/reparaciones">
+                <i class="fas fa-list me-2" style="font-size: 0.75rem;"></i> Listado
+              </a>
             </li>
           </ul>
         </li>
@@ -99,19 +108,24 @@
           <a class="nav-link text-white d-flex justify-content-between align-items-center" 
             style="cursor: pointer;" 
             (click)="menuConsumiblesAbierto = !menuConsumiblesAbierto">
-            <span>Consumibles</span>
-            <i class="fa" [ngClass]="menuConsumiblesAbierto ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+            <div class="d-flex align-items-center">
+              <i class="fas fa-box-open me-3" style="width: 20px; text-align: center;"></i>
+              <span>Consumibles</span>
+            </div>
+            <i class="fas" [ngClass]="menuConsumiblesAbierto ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
           </a>
 
-          <ul class="nav flex-column ms-3 mt-1" *ngIf="menuConsumiblesAbierto">
+          <!-- Submenú Consumibles -->
+          <ul class="nav flex-column ms-4 mt-1" *ngIf="menuConsumiblesAbierto">
             <li class="nav-item">
-              <a class="nav-link text-white" href="/registrar-consumible">Registrar consumible</a>
+              <a class="nav-link text-white d-flex align-items-center py-1" href="/registrar-consumible">
+                <i class="fas fa-plus-circle me-2" style="font-size: 0.75rem;"></i> Registrar
+              </a>
             </li>
-          </ul>
-
-          <ul class="nav flex-column ms-3 mt-1" *ngIf="menuConsumiblesAbierto">
             <li class="nav-item">
-              <a class="nav-link text-white" href="/consumibles">Consumibles</a>
+              <a class="nav-link text-white d-flex align-items-center py-1" href="/consumibles">
+                <i class="fas fa-list me-2" style="font-size: 0.75rem;"></i> Listado
+              </a>
             </li>
           </ul>
         </li>
@@ -121,19 +135,24 @@
           <a class="nav-link text-white d-flex justify-content-between align-items-center"
             style="cursor: pointer;" 
             (click)="menuSolicitudesAbierto = !menuSolicitudesAbierto">
-            <span>Administración</span>
-            <i class="fa menu-arrow" [ngClass]="menuSolicitudesAbierto ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+            <div class="d-flex align-items-center">
+              <i class="fas fa-users-cog me-3" style="width: 20px; text-align: center;"></i>
+              <span>Administración</span>
+            </div>
+            <i class="fas menu-arrow" [ngClass]="menuSolicitudesAbierto ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
           </a>
           
-          <ul class="nav flex-column ms-3 mt-1" *ngIf="menuSolicitudesAbierto">
+          <!-- Submenú Administración -->
+          <ul class="nav flex-column ms-4 mt-1" *ngIf="menuSolicitudesAbierto">
             <li class="nav-item">
-              <a class="nav-link text-white" href="/usuarios">Usuarios</a>
+              <a class="nav-link text-white d-flex align-items-center py-1" href="/usuarios">
+                <i class="fas fa-user-shield me-2" style="font-size: 0.75rem;"></i> Usuarios
+              </a>
             </li>
-          </ul>
-
-          <ul class="nav flex-column ms-3 mt-1" *ngIf="menuSolicitudesAbierto">
             <li class="nav-item">
-              <a class="nav-link text-white" href="/catalogos-admin">Catálogos</a>
+              <a class="nav-link text-white d-flex align-items-center py-1" href="/catalogos-admin">
+                <i class="fas fa-folder-open me-2" style="font-size: 0.75rem;"></i> Catálogos
+              </a>
             </li>
           </ul>
         </li>
@@ -143,13 +162,19 @@
           <a class="nav-link text-white d-flex justify-content-between align-items-center" 
             style="cursor: pointer;" 
             (click)="menuReportesAbierto = !menuReportesAbierto">
-            <span>Reportes</span>
-            <i class="fa" [ngClass]="menuReportesAbierto ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+            <div class="d-flex align-items-center">
+              <i class="fas fa-chart-pie me-3" style="width: 20px; text-align: center;"></i>
+              <span>Reportes</span>
+            </div>
+            <i class="fas" [ngClass]="menuReportesAbierto ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
           </a>
 
-          <ul class="nav flex-column ms-3 mt-1" *ngIf="menuReportesAbierto">
+          <!-- Submenú Reportes -->
+          <ul class="nav flex-column ms-4 mt-1" *ngIf="menuReportesAbierto">
             <li class="nav-item">
-              <a class="nav-link text-white" href="/reporte-reparaciones">Reporte de reparaciones</a>
+              <a class="nav-link text-white d-flex align-items-center py-1" href="/reporte-reparaciones">
+                <i class="fas fa-file-alt me-2" style="font-size: 0.75rem;"></i> Reparaciones
+              </a>
             </li>
           </ul>
         </li>

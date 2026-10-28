@@ -51,5 +51,19 @@ export class AdminComponent implements OnInit {
     this.menuPerfilAbierto = false;
     this.router.navigate(['/login']); // Redirige al login después de cerrar sesión
   }
+
+  // ==========================================
+  // Método provisional para el Modo Oscuro
+  // ==========================================
+  toggleDarkMode(event: any) {
+    const isDarkMode = event.target.checked;
+    if (isDarkMode) {
+      console.log('Modo oscuro activado');
+      // Lógica futura: document.body.classList.add('dark-theme');
+    } else {
+      console.log('Modo oscuro desactivado');
+      // Lógica futura: document.body.classList.remove('dark-theme');
+    }
+  }
   
 }

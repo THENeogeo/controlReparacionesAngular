@@ -1,152 +1,129 @@
 /* ==================================================
-   1. CONTENEDOR PRINCIPAL Y FONDO PROFUNDO
+   CONTENEDOR PRINCIPAL Y GRADIENTE AZUL PROFUNDO
    ================================================== */
-
-@use "sass:string";
-
 .login-wrapper {
   position: relative;
   display: flex;
-  justify-content: center; 
+  justify-content: center;
   align-items: center;
   min-height: 100vh;
   width: 100%;
   overflow: hidden;
-  
-  /* Gradiente profundo inspirado en la imagen */
-  background: radial-gradient(ellipse at bottom, #528de6 0%, #021B42 100%);
+  /* El color exacto del fondo de tus capturas */
+  background: radial-gradient(circle at center, #0654a3 0%, #00193b 100%);
 }
 
 /* ==================================================
-   2. SISTEMA DE PARTÍCULAS (SCSS)
+   EL FLUJO (CINTAS DE LUZ)
    ================================================== */
-.background-animation {
+.flow-background {
   position: absolute;
-  top: 0;
+  top: 0; 
+  left: 0;
+  width: 100%; 
+  height: 100%;
+  z-index: 1; /* Siempre detrás de la tarjeta */
+  pointer-events: none;
+  display: flex;
+  align-items: center; /* Centra las cintas en medio de la pantalla */
+}
+
+.flow-waves {
+  width: 200%; /* Más ancho que la pantalla para poder animar el desplazamiento */
+  height: 55vh; /* Amplitud vertical de las ondas */
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4)); /* Efecto de brillo incandescente */
+}
+
+/* Propiedad base para todas las cintas */
+.line {
+  fill: none;
+  transform-origin: center;
+}
+
+/* 
+   Configuramos diferentes grosores (stroke-width), transparencias (stroke),
+   escalas (scaleY) y velocidades de animación para crear el efecto 3D entrelazado.
+*/
+.l1 {
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 2;
+  animation: flow 18s linear infinite;
+}
+
+.l2 {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 8;
+  animation: flow-reverse 22s linear infinite;
+  transform: scaleY(1.35) translateY(10px);
+}
+
+.l3 {
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 15;
+  animation: flow 26s linear infinite;
+  transform: scaleY(0.75) translateY(-15px);
+}
+
+.l4 {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 3;
+  animation: flow-reverse 15s linear infinite;
+  transform: scaleY(1.15) translateY(5px);
+}
+
+.l5 {
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 35;
+  animation: flow 32s linear infinite;
+  transform: scaleY(0.9) translateY(-5px);
+}
+
+/* Animaciones de desplazamiento infinito */
+@keyframes flow {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-1000px); }
+}
+
+@keyframes flow-reverse {
+  0% { transform: translateX(-1000px); }
+  100% { transform: translateX(0); }
+}
+
+/* ==================================================
+   ONDAS FLUIDAS SVG
+   ================================================== */
+.svg-waves-container {
+  position: absolute;
+  top: 50%;
   left: 0;
   width: 100%;
+  transform: translateY(-50%); /* Centrado verticalmente */
+  height: 60vh;
+}
+
+.waves {
+  position: relative;
+  width: 100%;
   height: 100%;
-  z-index: 1; /* Detrás de la tarjeta */
-  overflow: hidden;
+  min-height: 100px;
+  max-height: 100%;
 }
 
-/* Función SCSS para crear múltiples partículas aleatorias con box-shadow */
-@function multiple-box-shadow($n) {
-  $value: '#{random(2000)}px #{random(2000)}px #FFF';
-  @for $i from 2 through $n {
-    $value: '#{$value}, #{random(2000)}px #{random(2000)}px #FFF';
-  }
-  @return string.unquote($value); 
+.parallax > use {
+  animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite;
 }
+.parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 11s; }
+.parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 14s; }
+.parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 17s; }
+.parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 25s; }
 
-$shadows-small:  multiple-box-shadow(700);
-$shadows-medium: multiple-box-shadow(200);
-$shadows-big:    multiple-box-shadow(100);
-
-.particles {
-  width: 1px;
-  height: 1px;
-  background: transparent;
-  box-shadow: $shadows-small;
-  animation: animStar 50s linear infinite;
-  opacity: 0.5;
-
-  &:after {
-    content: " ";
-    position: absolute;
-    top: 2000px;
-    width: 1px;
-    height: 1px;
-    background: transparent;
-    box-shadow: $shadows-small;
-  }
-}
-
-.particles2 {
-  width: 2px;
-  height: 2px;
-  background: transparent;
-  box-shadow: $shadows-medium;
-  animation: animStar 100s linear infinite;
-  opacity: 0.6;
-
-  &:after {
-    content: " ";
-    position: absolute;
-    top: 2000px;
-    width: 2px;
-    height: 2px;
-    background: transparent;
-    box-shadow: $shadows-medium;
-  }
-}
-
-.particles3 {
-  width: 3px;
-  height: 3px;
-  background: transparent;
-  box-shadow: $shadows-big;
-  animation: animStar 150s linear infinite;
-  opacity: 0.8;
-
-  &:after {
-    content: " ";
-    position: absolute;
-    top: 2000px;
-    width: 3px;
-    height: 3px;
-    background: transparent;
-    box-shadow: $shadows-big;
-  }
-}
-
-@keyframes animStar {
-  from { transform: translateY(0px); }
-  to   { transform: translateY(-2000px); }
+@keyframes move-forever {
+  0% { transform: translate3d(-90px,0,0); }
+  100% { transform: translate3d(85px,0,0); }
 }
 
 /* ==================================================
-   3. ONDAS BRILLANTES INFERIORES
-   ================================================== */
-.wave {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 200%;
-  height: 250px;
-  background: rgba(255, 255, 255, 0.03);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 -10px 30px rgba(0, 150, 255, 0.2);
-  border-radius: 40%;
-  transform-origin: 50% 50%;
-}
-
-.wave1 {
-  animation: drift 15s infinite linear;
-  z-index: 1;
-}
-
-.wave2 {
-  animation: drift 25s infinite linear;
-  background: rgba(255, 255, 255, 0.02);
-  z-index: 2;
-  bottom: -20px;
-}
-
-.wave3 {
-  animation: drift 35s infinite linear;
-  background: rgba(255, 255, 255, 0.01);
-  z-index: 3;
-  bottom: -40px;
-}
-
-@keyframes drift {
-  from { transform: translateX(-25%) rotate(0deg); }
-  to   { transform: translateX(-25%) rotate(360deg); }
-}
-
-/* ==================================================
-   4. TU TARJETA ORIGINAL
+   TU TARJETA ORIGINAL
    ================================================== */
 .login-split-card {
   display: flex;
@@ -169,6 +146,8 @@ $shadows-big:    multiple-box-shadow(100);
   align-items: center;
   color: white;
   padding: 2rem;
+
+  // background-blend-mode: multiply; /* Mezcla el gradiente con la imagen */
 }
 
 .welcome-text-container {
@@ -197,7 +176,7 @@ $shadows-big:    multiple-box-shadow(100);
 /* Panel Derecho: Gris claro */
 .panel-right {
   flex: 1;
-  background-color: #f8f9fc; // Gris claro
+  background-color: #dbdada; // Gris claro #f8f9fc
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -276,7 +255,7 @@ $shadows-big:    multiple-box-shadow(100);
 }
 
 /* ==================================================
-   5. EFECTO DE LLAVES FLOTANTES TIPO BURBUJAS
+   EFECTO DE LLAVES FLOTANTES TIPO BURBUJAS
    ================================================== */
 .floating-keys {
   position: absolute;

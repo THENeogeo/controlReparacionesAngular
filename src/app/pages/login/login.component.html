@@ -1,23 +1,21 @@
 <div class="login-wrapper">
-  <!-- FONDO ANIMADO DE PARTÍCULAS Y ONDAS -->
-  <div class="background-animation">
-    <div class="particles"></div>
-    <div class="particles2"></div>
-    <div class="particles3"></div>
-    <div class="wave wave1"></div>
-    <div class="wave wave2"></div>
-    <div class="wave wave3"></div>
+  <!-- FONDO LIMPIO: CINTAS FLUIDAS DE LUZ -->
+  <div class="flow-background">
+    <svg class="flow-waves" viewBox="0 0 1000 200" preserveAspectRatio="none">
+      <defs>
+        <!-- Trazamos una onda suave y contínua -->
+        <path id="smooth-wave" d="M0,100 Q125,200 250,100 T500,100 T750,100 T1000,100 T1250,100 T1500,100 T1750,100 T2000,100" />
+      </defs>
+      <g class="wave-group">
+        <!-- Replicamos la onda con distintas clases para variar su aspecto -->
+        <use xlink:href="#smooth-wave" x="0" y="0" class="line l1" />
+        <use xlink:href="#smooth-wave" x="0" y="0" class="line l2" />
+        <use xlink:href="#smooth-wave" x="0" y="0" class="line l3" />
+        <use xlink:href="#smooth-wave" x="0" y="0" class="line l4" />
+        <use xlink:href="#smooth-wave" x="0" y="0" class="line l5" />
+      </g>
+    </svg>
   </div>
-
-  <!-- CONTENEDOR DE LAS LLAVES FLOTANTES -->
-  <ul class="floating-keys">
-    <li></li>
-    <li></li>
-    <li></li>
-    <li></li>
-    <li></li>
-    <li></li>
-  </ul>
 
   <!-- TARJETA DE INICIO DE SESIÓN -->
   <div class="login-split-card mat-elevation-z4">
