@@ -20,6 +20,7 @@ export class AdminComponent implements OnInit {
   menuSolicitudesAbierto: boolean = false;
   menuReportesAbierto: boolean = false;
   menuConsumiblesAbierto: boolean = false;
+  isDarkMode: boolean = false; // Controla el estado del Modo Oscuro
 
   // Por ahora el componente está limpio.
   // Más adelante, aquí agregaremos la lógica para:
@@ -39,6 +40,13 @@ export class AdminComponent implements OnInit {
     if (usuarioGuardado) {
       this.nombreUsuario = usuarioGuardado;
     }
+
+    // Leer preferencia del modo oscuro al iniciar
+    const temaGuardado = localStorage.getItem('theme');
+    if (temaGuardado === 'dark') {
+      this.isDarkMode = true;
+      document.body.classList.add('dark-mode'); // Aplicamos la clase al body
+    }
   }
 
   cerrarSesion() {
@@ -53,16 +61,17 @@ export class AdminComponent implements OnInit {
   }
 
   // ==========================================
-  // Método provisional para el Modo Oscuro
+  // Método para el Modo Oscuro
   // ==========================================
   toggleDarkMode(event: any) {
-    const isDarkMode = event.target.checked;
-    if (isDarkMode) {
-      console.log('Modo oscuro activado');
-      // Lógica futura: document.body.classList.add('dark-theme');
+    this.isDarkMode = event.target.checked;
+    
+    if (this.isDarkMode) {
+      document.body.classList.add('dark-mode');
+      localStorage.setItem('theme', 'dark'); // Guardamos preferencia
     } else {
-      console.log('Modo oscuro desactivado');
-      // Lógica futura: document.body.classList.remove('dark-theme');
+      document.body.classList.remove('dark-mode');
+      localStorage.setItem('theme', 'light');
     }
   }
   

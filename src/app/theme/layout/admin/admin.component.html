@@ -1,5 +1,7 @@
 <div class="admin-layout-container">
-  <header class="bg-primary text-white p-3 shadow-sm d-flex justify-content-between align-items-center">
+  <!-- <header class="bg-primary text-white p-3 shadow-sm d-flex justify-content-between align-items-center"> -->
+    
+    <header class="text-white p-3 shadow-sm d-flex justify-content-between align-items-center" style="background-color: #6a95e9;">
     
     <div class="d-flex align-items-center">
       <div class="d-flex justify-content-center" style="width: 234px;">
@@ -14,7 +16,7 @@
       
       <!-- Botón (Toggle) para el Modo Oscuro -->
       <label class="theme-switch" title="Activar modo oscuro">
-        <input type="checkbox" id="darkModeToggle" (change)="toggleDarkMode($event)">
+        <input type="checkbox" id="darkModeToggle" [checked]="isDarkMode" (change)="toggleDarkMode($event)">
         <div class="slider round">
           <i class="fa fa-sun sun-icon"></i>
           <i class="fa fa-moon moon-icon"></i>

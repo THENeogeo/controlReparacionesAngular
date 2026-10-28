@@ -36,3 +36,63 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   margin: 0 !important;
   max-height: none !important;
 } 
+
+/* ==================================================
+   MODO OSCURO GLOBAL
+   ================================================== */
+body.dark-mode {
+  /* Fondo general e inversión de texto */
+  background-color: #121212 !important;
+  color: #e0e0e0 !important;
+
+  /* Forzamos fondos oscuros donde antes había blancos o grises claros */
+  .bg-light, .bg-white, .bg-light.p-4 {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+  }
+
+  /* Textos oscuros pasan a claros */
+  .text-dark {
+    color: #e0e0e0 !important;
+  }
+
+  /* Tarjetas y contenedores (Cards) */
+  .card, .modal-content {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+  }
+  
+  .card-header {
+    background-color: #2c2c2c !important;
+    border-bottom-color: #333 !important;
+  }
+
+  /* Tablas de Bootstrap */
+  .table {
+    color: #e0e0e0 !important;
+  }
+  
+  .table-light th, .table-light td {
+    background-color: #2c2c2c !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+  }
+
+  /* Sobrescribir fondos en línea específicos de tus componentes */
+  .card-body[style*="background-color: #e5e5e5"] {
+    background-color: #121212 !important;
+  }
+
+  /* Campos de formulario e inputs */
+  .form-control, .form-select {
+    background-color: #2c2c2c !important;
+    border-color: #555 !important;
+    color: #e0e0e0 !important;
+  }
+
+  .form-control:focus, .form-select:focus {
+    background-color: #333 !important;
+    border-color: #6a95e9 !important;
+    color: white !important;
+  }
+}

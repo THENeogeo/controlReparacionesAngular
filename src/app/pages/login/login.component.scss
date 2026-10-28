@@ -10,7 +10,7 @@
   width: 100%;
   overflow: hidden;
   /* El color exacto del fondo de tus capturas */
-  background: radial-gradient(circle at center, #0654a3 0%, #00193b 100%);
+  background: radial-gradient(circle at center, #6a95e9 0%, #00193b 100%); //#0654a3
 }
 
 /* ==================================================
@@ -123,31 +123,49 @@
 }
 
 /* ==================================================
-   TU TARJETA ORIGINAL
+   TU TARJETA ORIGINAL (ESTILO CURVO)
    ================================================== */
 .login-split-card {
   display: flex;
   width: 900px;
   max-width: 90%;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: white;
-  z-index: 10; /* Asegura que la tarjeta esté POR ENCIMA de las partículas */
+  border-radius: 20px; /* Bordes más redondeados en el contenedor general */
+  background-color: white; /* El fondo general ahora es blanco */
+  z-index: 10; 
   box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  /* overflow: hidden; <- Lo quitamos para evitar recortar la curva interior si fuera necesario, aunque con este diseño no hace falta quitarlo si el fondo base es blanco */
 }
 
-/* Panel Izquierdo: Azul vibrante */
+/* Panel Izquierdo: Azul sólido con curva pronunciada */
+// .panel-left {
+  // flex: 1;
+  /* Color azul claro similar a la referencia */
+  // background: linear-gradient(rgba(106, 149, 233, 0.85), rgba(106, 149, 233, 0.95)), url('/assets/trolebus.png') center/cover no-repeat;
+  // display: flex;
+  // justify-content: center;
+  // align-items: center;
+  // color: white;
+  // padding: 3rem;
+  
+  /* Borde recto a la izquierda, curvo gigante a la derecha */
+  // border-radius: 20px 150px 150px 20px; 
+  
+  /* Le damos un z-index para que la sombra de la curva caiga (opcional) */
+  // z-index: 2;
+
+  /* Fusiona el color azul con la fotografía para que se vea elegante */
+  // background-blend-mode: soft-light;
+// }
 .panel-left {
   flex: 1;
-  /* Gradiente semitransparente superpuesto a la imagen */
-  background: linear-gradient( rgba(39, 122, 247, 0.85),rgba(39, 122, 247, 0.95)), url('/assets/trolebus.png') center/cover no-repeat;
+  background-color: #6a95e9; 
   display: flex;
   justify-content: center;
   align-items: center;
   color: white;
-  padding: 2rem;
-
-  // background-blend-mode: multiply; /* Mezcla el gradiente con la imagen */
+  padding: 3rem;
+  border-radius: 20px 150px 150px 20px; 
+  z-index: 2;
 }
 
 .welcome-text-container {
@@ -155,75 +173,88 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 30px;
+  gap: 15px; /* Reducimos el gap para que el logo y el texto estén más unidos */
   height: 100%;
 }
 
 .welcome-heading {
-  font-size: 3rem;
+  font-size: 2.5rem; /* Ajustado al tamaño de la referencia */
   font-weight: 700;
   margin-bottom: 0;
   color: white;
+  text-align: center;
 }
 
 .welcome-logo {
   max-width: 70%;
-  width: 250px;
+  width: 180px; /* Un poco más pequeño para encajar mejor */
   height: auto;
   object-fit: contain;
+  margin-top: 1rem;
 }
 
-/* Panel Derecho: Gris claro */
+/* Panel Derecho: Blanco limpio */
 .panel-right {
   flex: 1;
-  background-color: #dbdada; // Gris claro #f8f9fc
+  background-color: transparent; /* Hereda el blanco del contenedor padre */
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 3rem;
+  z-index: 1;
 }
 
 .form-container {
   width: 100%;
-  max-width: 350px;
+  max-width: 320px; /* Ligeramente más estrecho para el estilo limpio */
   text-align: center;
 }
 
 .system-title {
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin-bottom: 2rem;
+  font-size: 2rem; /* Título más grande "Login" */
+  font-weight: 800;
+  margin-bottom: 2.5rem;
   color: #333;
 }
 
+/* Estilo de inputs suavizado tipo sombra (Neumorfismo ligero) */
 .custom-input-group {
   display: flex;
   align-items: center;
-  background-color: #e2e6ea;
-  border: 1px solid #e2e6ea;
+  background-color: #f7f9fc;
+  border: 1px solid transparent;
   border-radius: 8px;
-  padding: 0.5rem 1rem;
-  margin-bottom: 1rem;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* Sombra interior suave */
+  transition: all 0.3s ease;
+}
+
+.custom-input-group:focus-within {
+  background-color: #ffffff;
+  border: 1px solid #6a95e9;
+  box-shadow: 0 4px 15px rgba(106, 149, 233, 0.15);
 }
 
 .custom-input-group mat-icon {
-  color: #6c757d;
+  color: #a0a5ab;
   margin-right: 0.5rem;
+  font-size: 1.2rem;
 }
 
 .custom-input-group input {
   flex: 1;
   background: transparent;
   border: none;
-  font-size: 1.1rem;
+  font-size: 1rem;
   color: #333;
   padding: 0.25rem;
 }
 
 .custom-input-group input::placeholder {
-  color: #6c757d;
-  opacity: 0.8;
+  color: #a0a5ab;
+  font-weight: 400;
 }
 
 .custom-input-group input:focus {
@@ -232,26 +263,35 @@
 
 .login-button {
   width: 100%;
-  padding: 0.75rem;
-  font-size: 1.2rem;
+  padding: 0.8rem;
+  font-size: 1.1rem;
+  font-weight: 600;
   border-radius: 8px;
-  background-color: #277af7; /* Azul */
+  background-color: #6a95e9; // 
   color: white;
   margin-top: 1rem;
   border: none;
-  transition: background-color 0.3s ease;
+  box-shadow: 0 6px 15px rgba(106, 149, 233, 0.3);
+  transition: all 0.3s ease;
   cursor: pointer;
 }
 
 .login-button:hover:not([disabled]) {
-  background-color: #43a822 !important; /* Cambia el color al pasar el ratón */
-  color: white !important;
+  background-color: #43a822 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(106, 149, 233, 0.4);
+}
+
+/* Forzamos el color blanco en el texto y elementos internos del botón de Angular Material */
+.login-button:hover:not([disabled]),
+.login-button:hover:not([disabled]) * {
+  color: #ffffff !important;
 }
 
 .copyright-text {
-  font-size: 0.9rem;
-  color: #6c757d;
-  margin-top: 3rem;
+  font-size: 0.85rem;
+  color: #a0a5ab;
+  margin-top: 2rem;
 }
 
 /* ==================================================
