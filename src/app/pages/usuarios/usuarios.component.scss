@@ -1,0 +1,16 @@
+/* 1. Solución al bucle de las orillas del modal */
+.modal {
+  overflow-y: auto !important; 
+  overflow-x: hidden !important;
+}
+
+/* 2. Simular el comportamiento nativo de Bootstrap para evitar que la pantalla brinque */
+body.modal-open {
+  overflow: hidden !important;
+  padding-right: 17px !important; /* Compensa los 17px de la barra de scroll de Windows */
+}
+
+/* Opcional: Si tuvieras un menú superior fijo, esto evita que se mueva */
+body.modal-open .fixed-top {
+  padding-right: 17px !important;
+}

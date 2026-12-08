@@ -1,7 +1,6 @@
 <div class="card shadow mb-4 mt-4 mx-3">
     <!-- Encabezado -->
-    <div
-        class="card-header d-flex flex-row align-items-center justify-content-between bg-light py-3 border-bottom-0">
+    <div class="card-header d-flex flex-row align-items-center justify-content-between bg-light py-3 border-bottom-0">
         <h5 class="m-0 fw-bold text-primary">Registro de reparaciones</h5>
         <span class="text-primary fw-bold fs-5">Registro / Reparaciones</span>
     </div>
@@ -13,10 +12,10 @@
             <!-- Botón para regresar -->
             <button
                 type="button"
-                class="btn btn-outline-warning px-3 py-2 fw-semibold me-2"
+                class="btn btn-dark px-3 py-2 fw-semibold me-2"
                 style="border-radius: 4px;"
                 onclick="window.location.href='/dashboard'">
-                <i class="fa fa-file-alt me-2"></i> Regresar
+                <i class="fa fa-arrow-left me-2"></i> Regresar
             </button>
 
             <!-- Botón para ver las reparaciones registradas -->
@@ -31,11 +30,7 @@
         <!-- Información -->
         <div
             class="alert rounded-0 mb-4 px-4 py-3 d-flex align-items-center"
-            style="
-                background-color: #8ce1f6;
-                border: none;
-                border-bottom: 2px solid #5ab0c5;
-            ">
+            style="background-color: #7792a7; border: none; border-bottom: 2px solid #7792a7;">
             <div>
                 <h4 class="mb-1 text-dark">Registrar reparación</h4>
                 <p class="mb-0 text-dark">
@@ -99,14 +94,6 @@
                                     && formReparacion.get('inventario')?.touched
                             }">
                     </div>
-                    <!-- <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Inventario <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control bg-light" formControlName="inventario" maxlength="18" placeholder="Ej. 5151000138-00000" [ngClass]="{'is-invalid': formReparacion.get('inventario')?.invalid && formReparacion.get('inventario')?.touched}">
-                    </div> -->
-                    <!-- <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Nombre del equipo</label>
-                        <input type="text" class="form-control bg-light" formControlName="refaccionInventario" placeholder="Ej. Computadora de oficina">
-                    </div> -->
                 </div>
 
                 <hr class="text-muted mb-4">
@@ -188,7 +175,9 @@
                     <!-- Nombre de usuario -->
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">Nombre del usuario <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control bg-light" formControlName="nombreUsuario" maxlength="50" placeholder="El nombre se llenará automáticamente..." [ngClass]="{'is-invalid': formReparacion.get('nombreUsuario')?.invalid && formReparacion.get('nombreUsuario')?.touched}">  
+                        <input type="text" class="form-control bg-light" formControlName="nombreUsuario" maxlength="50" placeholder="El nombre se llenará automáticamente..." 
+                        readonly 
+                        [ngClass]="{'is-invalid': formReparacion.get('nombreUsuario')?.invalid && formReparacion.get('nombreUsuario')?.touched}">  
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">Fecha de registro <span class="text-danger">*</span></label>
@@ -198,9 +187,9 @@
 
                 <!-- BOTONES -->
                 <div class="d-flex justify-content-between mt-5">
-                    <button type="button" class="btn btn-light border px-4 fw-semibold text-dark" onclick="window.location.href='/dashboard'">
-                        <i class="fa fa-times me-2"></i> Cancelar
-                    </button>
+                   <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="mostrarModal = true">
+    <i class="fa fa-eraser me-2"></i> Limpiar formulario
+</button>
                     <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" (click)="guardarReparacion()">
                         <i class="fa fa-save me-2"></i> Guardar reparación
                     </button>
@@ -210,4 +199,33 @@
         </div>
 
     </div>
+</div>
+<!-- Fondo oscuro del modal -->
+<div *ngIf="mostrarModal" class="modal-backdrop fade show" style="z-index: 1040;"></div>
+
+<!-- Modal -->
+<div *ngIf="mostrarModal" class="modal fade show d-block" tabindex="-1" style="z-index: 1050;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-light border-bottom-0 rounded-top-4">
+        <h5 class="modal-title fw-bold text-dark">
+          <i class="fa fa-exclamation-triangle text-warning me-2"></i> Confirmar acción
+        </h5>
+        <button type="button" class="btn-close" (click)="mostrarModal = false"></button>
+      </div>
+      <div class="modal-body text-dark px-4 py-4 fs-6">
+        ¿Estás seguro de que deseas limpiar todo el formulario? <br>
+        <span class="text-muted small">Se perderán todos los datos que hayas ingresado.</span>
+      </div>
+      <div class="modal-footer border-top-0 bg-light rounded-bottom-4">
+        <button type="button" class="btn btn-outline-secondary px-4 fw-semibold" (click)="mostrarModal = false">
+          Cancelar
+        </button>
+        <!-- Este botón borra los datos y cierra el modal -->
+        <button type="button" class="btn btn-danger px-4 fw-semibold shadow-sm" (click)="borrarTodo(); mostrarModal = false;">
+          Sí, limpiar
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

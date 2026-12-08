@@ -99,12 +99,13 @@ export class UsuariosComponent implements OnInit {
 
   openAgregarUsuarioModal() {
     this.formAgregar.reset();
-    // this.modalActualRef = this.dialog.open(this.agregarUsuarioModal, { width: '800px', disableClose: true });
-    this.mostrarModalAgregar = true; // Abre el modal por CSS
+    this.mostrarModalAgregar = true; 
+    document.body.classList.add('modal-open');
   }
 
   cerrarModalAgregar() {
-    this.mostrarModalAgregar = false; // Cierra el modal manualmente
+    this.mostrarModalAgregar = false; 
+    document.body.classList.remove('modal-open');
   }
 
   openEditarUsuarioModal(usuarioSeleccionado: any) {
@@ -115,23 +116,26 @@ export class UsuariosComponent implements OnInit {
       ap_materno_edita: usuarioSeleccionado.ap_materno,
       usuario_edita: usuarioSeleccionado.username
     });
-    // this.modalActualRef = this.dialog.open(this.editarUsuarioModal, { width: '800px', disableClose: true});
-    this.mostrarModalEditarUsuario = true; // Abre el modal por CSS
+    this.mostrarModalEditarUsuario = true; 
+    document.body.classList.add('modal-open');
   }
 
   cerrarModalEditarUsuario() {
     this.mostrarModalEditarUsuario = false;
+    document.body.classList.remove('modal-open');
   }
 
   // --- LÓGICA MANUAL PARA MODAL DE ESTATUS ---
   openModalEstatus(user: any) {
     this.idUsuarioSeleccionado = user.id;
     this.estadoSeleccionado = user.activo === 1 ? 0 : 1; 
-    this.mostrarModalEstatus = true; // Abre el modal por CSS
+    this.mostrarModalEstatus = true; 
+    document.body.classList.add('modal-open');
   }
 
   cerrarModalEstatus() {
-    this.mostrarModalEstatus = false; // Cierra el modal por CSS
+    this.mostrarModalEstatus = false; 
+    document.body.classList.remove('modal-open');
   }
   // -------------------------------------------
 
@@ -192,12 +196,13 @@ export class UsuariosComponent implements OnInit {
   openRoles(user: any): void {
     this.idUsuarioSeleccionado = user.id;
     this.refrescarListasRoles();
-    // this.modalActualRef = this.dialog.open(this.rolesModal, { width: '600px', disableClose: true });
-    this.mostrarModalRoles = true; // Abre el modal por CSS
+    this.mostrarModalRoles = true; 
+    document.body.classList.add('modal-open');
   }
 
   cerrarModalRoles(): void {
     this.mostrarModalRoles = false;
+    document.body.classList.remove('modal-open');
   }
 
   refrescarListasRoles(): void {
@@ -249,12 +254,13 @@ export class UsuariosComponent implements OnInit {
   openModalPassword(user: any): void {
     this.idUsuarioSeleccionado = user.id;
     this.formContrasena.reset();
-    // this.modalActualRef = this.dialog.open(this.passwordModal, { width: '500px', disableClose: true });
-    this.mostrarModalPassword = true; // Abre el modal por CSS
+    this.mostrarModalPassword = true; 
+    document.body.classList.add('modal-open');
   }
 
   cerrarModalPassword(): void {
     this.mostrarModalPassword = false;
+    document.body.classList.remove('modal-open');
   }
 
   cambiarPassword(): void {

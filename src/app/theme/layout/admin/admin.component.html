@@ -1,13 +1,11 @@
 <div class="admin-layout-container">
-  <!-- <header class="bg-primary text-white p-3 shadow-sm d-flex justify-content-between align-items-center"> -->
-    
-    <header class="text-white p-3 shadow-sm d-flex justify-content-between align-items-center" style="background-color: #6a95e9;">
+  
+  <header class="text-white p-3 shadow-sm d-flex justify-content-between align-items-center" style="background-color: #6a95e9;">
     
     <div class="d-flex align-items-center">
       <div class="d-flex justify-content-center" style="width: 234px;">
         <img src="assets/ste.png" alt="Logo STE" class="ste-logo">
       </div>
-
       <h4 class="m-0 fw-bold">Control de Reparaciones</h4>
     </div>
 
@@ -29,12 +27,9 @@
         style="background-color: rgba(255, 255, 255, 0.15);"
         (click)="menuPerfilAbierto = !menuPerfilAbierto">
         
-        <!-- Imagen de avatar -->
         <div class="d-flex justify-content-center align-items-center bg-white rounded-circle shadow-sm overflow-hidden" style="width: 32px; height: 32px;">
-            <img src="assets/avatar.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+          <img src="assets/avatar.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
         </div>
-        
-        <!-- Nombre de usuario -->
         <span class="fw-semibold" style="letter-spacing: 0.3px;">{{ nombreUsuario }}</span>
       </button>
 
@@ -46,7 +41,8 @@
         style="position: absolute; right: 0; top: 100%; min-width: 200px; z-index: 1050;">
         
         <div class="py-1">
-          <button class="dropdown-item py-2 text-danger fw-semibold d-flex align-items-center justify-content-center gap-2" (click)="cerrarSesion()">
+          <!-- Modificado para abrir el modal en lugar de cerrar sesión directamente -->
+          <button class="dropdown-item py-2 text-danger fw-semibold d-flex align-items-center justify-content-center gap-2" (click)="abrirModalLogout()">
             <i class="fa fa-sign-out-alt fs-5"></i> Cerrar Sesión
           </button>
         </div>
@@ -78,11 +74,11 @@
           </a>
         </li>
 
-        <!-- Reparaciones  -->
+        <!-- Reparaciones -->
         <li class="nav-item">
           <a class="nav-link text-white d-flex justify-content-between align-items-center" 
-            style="cursor: pointer;" 
-            (click)="menuAdminAbierto = !menuAdminAbierto">
+             style="cursor: pointer;" 
+             (click)="menuAdminAbierto = !menuAdminAbierto">
             <div class="d-flex align-items-center">
               <i class="fas fa-wrench me-3" style="width: 20px; text-align: center;"></i>
               <span>Reparaciones</span>
@@ -105,11 +101,11 @@
           </ul>
         </li>
 
-        <!-- Consumibles-->
+        <!-- Consumibles -->
         <li class="nav-item">
           <a class="nav-link text-white d-flex justify-content-between align-items-center" 
-            style="cursor: pointer;" 
-            (click)="menuConsumiblesAbierto = !menuConsumiblesAbierto">
+             style="cursor: pointer;" 
+             (click)="menuConsumiblesAbierto = !menuConsumiblesAbierto">
             <div class="d-flex align-items-center">
               <i class="fas fa-box-open me-3" style="width: 20px; text-align: center;"></i>
               <span>Consumibles</span>
@@ -129,14 +125,19 @@
                 <i class="fas fa-list me-2" style="font-size: 0.75rem;"></i> Listado
               </a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link text-white d-flex align-items-center py-1" href="/inventario-consumibles">
+                <i class="fas fa-boxes me-2" style="font-size: 0.75rem;"></i> Inventario
+              </a>
+            </li>
           </ul>
         </li>
 
-        <!-- Administración  -->
+        <!-- Administración -->
         <li class="nav-item">
           <a class="nav-link text-white d-flex justify-content-between align-items-center"
-            style="cursor: pointer;" 
-            (click)="menuSolicitudesAbierto = !menuSolicitudesAbierto">
+             style="cursor: pointer;" 
+             (click)="menuSolicitudesAbierto = !menuSolicitudesAbierto">
             <div class="d-flex align-items-center">
               <i class="fas fa-users-cog me-3" style="width: 20px; text-align: center;"></i>
               <span>Administración</span>
@@ -162,8 +163,8 @@
         <!-- Reportes -->
         <li class="nav-item">
           <a class="nav-link text-white d-flex justify-content-between align-items-center" 
-            style="cursor: pointer;" 
-            (click)="menuReportesAbierto = !menuReportesAbierto">
+             style="cursor: pointer;" 
+             (click)="menuReportesAbierto = !menuReportesAbierto">
             <div class="d-flex align-items-center">
               <i class="fas fa-chart-pie me-3" style="width: 20px; text-align: center;"></i>
               <span>Reportes</span>
@@ -187,5 +188,37 @@
     <main class="flex-grow-1 bg-light p-4">
       <router-outlet></router-outlet>
     </main>
+  </div>
+</div>
+
+<!-- Fondo oscuro del modal de Cerrar Sesión -->
+<div *ngIf="mostrarModalLogout" class="modal-backdrop fade show" style="z-index: 1040;"></div>
+
+<!-- Modal de Cerrar Sesión -->
+<div *ngIf="mostrarModalLogout" class="modal fade show d-block" tabindex="-1" style="z-index: 1050;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      
+      <div class="modal-header bg-light border-bottom-0 rounded-top-4">
+        <h5 class="modal-title fw-bold text-dark">
+          <i class="fa fa-sign-out-alt text-danger me-2"></i> Cerrar sesión
+        </h5>
+        <button type="button" class="btn-close" (click)="cerrarModalLogout()"></button>
+      </div>
+
+      <div class="modal-body text-center text-dark px-4 py-4 fs-6">
+        ¿Estás seguro de que deseas salir del sistema?
+      </div>
+
+      <div class="modal-footer border-top-0 bg-light rounded-bottom-4 d-flex justify-content-center mt-2">
+        <button type="button" class="btn btn-outline-secondary px-4 fw-semibold me-2" (click)="cerrarModalLogout()">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-danger px-4 fw-semibold shadow-sm" (click)="cerrarSesion()">
+          Sí, salir
+        </button>
+      </div>
+
+    </div>
   </div>
 </div>

@@ -1,4 +1,4 @@
-<div class="card shadow mb-4 mt-4 mx-3">
+<div class="card shadow mb-4 mt-4 mx-md-3">
   <!-- Encabezado -->
   <div
     class="card-header d-flex flex-row align-items-center justify-content-between bg-light py-3 border-bottom-0">
@@ -11,11 +11,11 @@
     <!-- Botón para regresar -->
     <div class="mb-4">
       <button
-        type="button"
-        class="btn btn-outline-warning px-3 py-2 fw-semibold me-2"
+  type="button"
+  class="btn btn-dark px-3 py-2 fw-semibold me-2"
         style="border-radius: 4px;"
         onclick="window.location.href='/dashboard'">
-        <i class="fa fa-file-alt me-2"></i> Regresar
+        <i class="fa fa-arrow-left me-2"></i> Regresar
       </button>
       <!-- Botón para registrar una nueva reparación -->
       <button
@@ -30,9 +30,9 @@
     <div
       class="alert rounded-0 mb-4 px-4 py-3 d-flex align-items-center"
       style="
-        background-color: #8ce1f6;
+        background-color: #7792a7;
         border: none;
-        border-bottom: 2px solid #5ab0c5;
+        border-bottom: 2px solid #7792a7;
       ">
       <div>
         <h4 class="mb-1 text-dark">Reparaciones registradas</h4>
@@ -350,30 +350,6 @@
                   )
                 }}
               </div>
-              <!-- <div class="mb-2">
-                <strong>
-                  Equipo:
-                </strong>
-                {{
-                  reparacionSeleccionada.tipoEquipo
-                }}
-              </div>
-              <div class="mb-2">
-                <strong>
-                  Marca:
-                </strong>
-                {{
-                  reparacionSeleccionada.marca
-                }}
-              </div> -->
-              <!-- <div>
-                <strong>
-                  Modelo:
-                </strong>
-                {{
-                  reparacionSeleccionada.modelo
-                }}
-              </div> -->
             </div>
           </div>
           <div class="modal-footer">
@@ -464,33 +440,6 @@
                   </option>
                 </select>
               </div>
-              
-              <!-- <div class="mb-3">
-                <label class="form-label">Tipo de equipo</label>
-                <select class="form-select"
-                        [(ngModel)]="reparacionEditar.idTipoEquipo"
-                        (change)="onTipoEquipoChange()"
-                        name="idTipoEquipo"
-                        [compareWith]="compararPorId">
-                  <option [ngValue]="null">Seleccione...</option>
-                  <option *ngFor="let equipo of tiposEquipo" [ngValue]="equipo.idTipoEquipo">
-                    {{ equipo.descripcion }}
-                  </option>
-                </select>
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label">Marca</label>
-                <select class="form-select"
-                        [(ngModel)]="reparacionEditar.idMarca"
-                        name="idMarca"
-                        [compareWith]="compararPorId">
-                  <option [ngValue]="null">Seleccione...</option>
-                  <option *ngFor="let marca of marcas" [ngValue]="marca.idMarca">
-                    {{ marca.descripcion }}
-                  </option>
-                </select>
-              </div> -->
 
               <div class="mb-3">
                 <label class="form-label">Inventario del equipo</label>

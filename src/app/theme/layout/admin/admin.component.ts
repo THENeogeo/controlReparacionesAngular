@@ -22,42 +22,45 @@ export class AdminComponent implements OnInit {
   menuConsumiblesAbierto: boolean = false;
   isDarkMode: boolean = false; // Controla el estado del Modo Oscuro
 
-  // Por ahora el componente está limpio.
-  // Más adelante, aquí agregaremos la lógica para:
-  // 1. Ocultar/Mostrar el menú lateral en pantallas pequeñas.
-  // 2. La función de Cerrar Sesión (borrar el token y redirigir al login).
-
   // Variables para el encabezado superior
-  // Empezamos con un valor genérico por si tarda en cargar
   nombreUsuario: string = 'Usuario'; 
   menuPerfilAbierto: boolean = false;
+  mostrarModalLogout: boolean = false; // Control del modal de cerrar sesión
 
-  private router = inject(Router); // Inyectamos el RouterOutlet para futuras necesidades de navegación
+  private router = inject(Router);
 
-  // Recuperamos el usuario al iniciar la pantalla
   ngOnInit(): void {
     const usuarioGuardado = localStorage.getItem('usuarioSistema');
     if (usuarioGuardado) {
       this.nombreUsuario = usuarioGuardado;
     }
 
-    // Leer preferencia del modo oscuro al iniciar
     const temaGuardado = localStorage.getItem('theme');
     if (temaGuardado === 'dark') {
       this.isDarkMode = true;
-      document.body.classList.add('dark-mode'); // Aplicamos la clase al body
+      document.body.classList.add('dark-mode');
     }
   }
 
-  cerrarSesion() {
-    // Falta la lógica para cerrar sesión, borrar el token de autenticación
-    console.log('Cerrando sesión...'); // Placeholder para la acción real
-    // Limpiamos el LocalStorage al salir
-    localStorage.removeItem('usuarioSistema');
-    // Aquí también debemos remover tu token: localStorage.removeItem('token');
+  // ==========================================
+  // Control de Sesión
+  // ==========================================
+  abrirModalLogout(): void {
+    this.mostrarModalLogout = true;
+    this.menuPerfilAbierto = false; // Cierra el menú desplegable al abrir el modal
+  }
 
-    this.menuPerfilAbierto = false;
-    this.router.navigate(['/login']); // Redirige al login después de cerrar sesión
+  cerrarModalLogout(): void {
+    this.mostrarModalLogout = false;
+  }
+
+  cerrarSesion(): void {
+    console.log('Cerrando sesión...');
+    localStorage.removeItem('usuarioSistema');
+    // localStorage.removeItem('token');
+
+    this.mostrarModalLogout = false;
+    this.router.navigate(['/login']);
   }
 
   // ==========================================
@@ -68,11 +71,10 @@ export class AdminComponent implements OnInit {
     
     if (this.isDarkMode) {
       document.body.classList.add('dark-mode');
-      localStorage.setItem('theme', 'dark'); // Guardamos preferencia
+      localStorage.setItem('theme', 'dark');
     } else {
       document.body.classList.remove('dark-mode');
       localStorage.setItem('theme', 'light');
     }
   }
-  
 }

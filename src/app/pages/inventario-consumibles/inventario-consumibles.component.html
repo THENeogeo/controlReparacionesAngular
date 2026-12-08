@@ -1,0 +1,334 @@
+<div class="card shadow mb-4 mt-4 mx-md-3">
+  <!-- Encabezado -->
+  <div class="card-header d-flex flex-row align-items-center justify-content-between bg-light py-3 border-bottom-0">
+    <h5 class="m-0 fw-bold text-primary">Inventario de consumibles</h5>
+    <span class="text-primary fw-bold fs-5">Consumibles / Inventario</span>
+  </div>
+
+  <!-- Cuerpo -->
+  <div class="card-body" style="background-color: #e5e5e5;">
+    <!-- Barra de botones -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <div>
+        <button
+          type="button"
+          class="btn btn-dark px-3 py-2 fw-semibold me-2"
+          style="border-radius: 4px;"
+          routerLink="/dashboard">
+          <i class="fa fa-arrow-left me-2"></i> Regresar
+        </button>
+
+        <!-- <button
+          type="button"
+          class="btn btn-outline-success px-3 py-2 fw-semibold me-2"
+          style="border-radius: 4px;"
+          routerLink="/registrar-consumible">
+          <i class="fa fa-plus me-2"></i> Registrar uso
+        </button> -->
+
+        <!-- <button
+          type="button"
+          class="btn btn-outline-primary px-3 py-2 fw-semibold"
+          style="border-radius: 4px;"
+          routerLink="/consumibles">
+          <i class="fa fa-list me-2"></i> Listado
+        </button> -->
+      </div>
+
+      <!-- <button
+        type="button"
+        class="btn btn-primary px-4 py-2 fw-semibold rounded-pill shadow-sm"
+        (click)="abrirModalAgregar()">
+        <i class="fa fa-plus-circle me-2"></i> Agregar existencias
+      </button> -->
+    </div>
+
+    <!-- Banner de información -->
+    <div
+      class="alert rounded-0 mb-4 px-4 py-3 d-flex align-items-center"
+      style="background-color: #7792a7; border: none; border-bottom: 2px solid #7792a7;">
+      <div>
+        <h4 class="mb-1 text-dark">Control de existencias</h4>
+        <p class="mb-0 text-dark">
+          <i class="fa fa-boxes me-1"></i>
+          <strong>Agrega</strong> las piezas recibidas en almacén. Las salidas se descuentan automáticamente al registrar solicitudes de consumibles.
+        </p>
+      </div>
+    </div>
+
+    <!-- Barra superior: paginación y buscador -->
+    <div class="d-flex justify-content-between align-items-center mb-3 text-dark flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <span>Mostrar</span>
+        <select
+          class="form-select form-select-sm d-inline-block w-auto"
+          [(ngModel)]="tamanioPagina"
+          (change)="onTamanioPaginaChange()">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+        <span>registros</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span>Buscar:</span>
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          style="width: 240px;"
+          placeholder="Código o descripción..."
+          [(ngModel)]="terminoBusqueda"
+          (input)="aplicarBusqueda()">
+
+        <button
+          *ngIf="terminoBusqueda"
+          type="button"
+          class="btn btn-sm btn-secondary"
+          (click)="limpiarBusqueda()">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-responsive bg-white">
+      <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 80px;" class="text-center">ID</th>
+            <th style="width: 140px;" class="text-center">Código</th>
+            <th class="text-center">Consumible</th>
+            <!-- <th style="width: 120px;" class="text-center">Unidad</th> -->
+            <th style="width: 180px;" class="text-center">Existencias actuales</th>
+            <th style="width: 190px;" class="text-center">Último movimiento</th>
+            <th style="width: 210px;" class="text-center">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of inventarioPaginado">
+            <td class="text-center fw-medium">{{ item.consumibleId }}</td>
+            <td class="text-center">{{ item.consumibleCodigo }}</td>
+            <td class="text-center">{{ item.consumibleDescripcion }}</td>
+            <!-- <td class="text-center">{{ formatearUnidad(item.consumibleUnidad) }}</td> -->
+            <td class="text-center">
+              <span
+                class="badge rounded-pill px-3 py-2 fs-6"
+                [ngClass]="item.stock > 0 ? 'bg-success text-white' : 'bg-danger text-white'">
+                {{ item.stock }} {{ formatearUnidad(item.consumibleUnidad) }}
+              </span>
+            </td>
+            <td class="text-center small">{{ formatearFechaHora(item.fechaUltimoMovimiento) }}</td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-success text-white px-3 fw-semibold shadow-sm"
+                  title="Agregar piezas en existencia"
+                  (click)="abrirModalAgregar(item)">
+                  <i class="fa fa-plus me-1"></i> Agregar
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-info text-white d-flex align-items-center justify-content-center shadow-sm"
+                  style="width: 32px; height: 32px;"
+                  title="Ver historial de movimientos"
+                  (click)="abrirModalHistorial(item)">
+                  <i class="fa fa-history"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="inventarioFiltrado.length === 0">
+            <td colspan="7" class="text-center py-4 text-muted">
+              No se encontraron consumibles en el inventario.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Paginación -->
+      <div class="d-flex justify-content-between align-items-center mt-3 px-2 pb-2 text-dark">
+        <small class="text-muted">
+          Mostrando {{ rangoInicio }} al {{ rangoFin }} de {{ inventarioFiltrado.length }} consumibles totales
+        </small>
+
+        <nav *ngIf="inventarioFiltrado.length > 0">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="paginaActual === 1">
+              <a class="page-link shadow-sm" style="cursor: pointer;" (click)="cambiarPagina(paginaActual - 1)">
+                <i class="fa fa-chevron-left me-1"></i> Anterior
+              </a>
+            </li>
+
+            <li class="page-item disabled">
+              <span class="page-link fw-bold text-dark bg-light px-3">
+                Página {{ paginaActual }} de {{ totalPaginas }}
+              </span>
+            </li>
+
+            <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+              <a class="page-link shadow-sm" style="cursor: pointer;" (click)="cambiarPagina(paginaActual + 1)">
+                Siguiente <i class="fa fa-chevron-right ms-1"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <!-- MODAL AGREGAR EXISTENCIAS -->
+    <div *ngIf="mostrarModalAgregar" class="modal-backdrop fade show"></div>
+    <div
+      class="modal fade"
+      [class.show]="mostrarModalAgregar"
+      [style.display]="mostrarModalAgregar ? 'block' : 'none'"
+      tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title fw-bold">
+              <i class="fa fa-plus-circle me-2"></i> Agregar piezas en existencia
+            </h5>
+            <button type="button" class="btn-close btn-close-white" (click)="cerrarModalAgregar()"></button>
+          </div>
+
+          <div class="modal-body px-4 py-4">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Consumible <span class="text-danger">*</span></label>
+              <select
+                class="form-select bg-light"
+                [(ngModel)]="consumibleIdSeleccionado"
+                name="consumibleIdSeleccionado">
+                <option [ngValue]="null">Selecciona un consumible...</option>
+                <option *ngFor="let item of inventarioOriginal" [ngValue]="item.consumibleId">
+                  {{ item.consumibleCodigo }} - {{ item.consumibleDescripcion }}
+                </option>
+              </select>
+            </div>
+
+            <div *ngIf="itemSeleccionadoModal" class="alert alert-light border d-flex justify-content-between align-items-center py-2 mb-3">
+              <span class="small text-muted">Existencias actuales:</span>
+              <span class="badge bg-secondary px-3 py-2">
+                {{ itemSeleccionadoModal.stock }} {{ formatearUnidad(itemSeleccionadoModal.consumibleUnidad) }}
+              </span>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Cantidad de piezas a agregar <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                min="1"
+                class="form-control bg-light"
+                placeholder="Ej. 10"
+                [(ngModel)]="cantidadAgregar"
+                name="cantidadAgregar">
+            </div>
+
+            <div *ngIf="itemSeleccionadoModal && cantidadAgregar && cantidadAgregar > 0"
+              class="alert alert-success d-flex justify-content-between align-items-center py-2 mb-3">
+              <span class="small fw-semibold">Nuevo total en inventario:</span>
+              <span class="fw-bold fs-6">
+                {{ nuevoStockCalculado }} {{ formatearUnidad(itemSeleccionadoModal.consumibleUnidad) }}
+              </span>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Observación / Referencia (opcional)</label>
+              <input
+                type="text"
+                maxlength="200"
+                class="form-control bg-light"
+                placeholder="Ej. Entrega de almacén central / Factura #123"
+                [(ngModel)]="descripcionMovimiento"
+                name="descripcionMovimiento">
+            </div>
+          </div>
+
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary px-4" (click)="cerrarModalAgregar()" [disabled]="guardando">
+              Cancelar
+            </button>
+            <button type="button" class="btn btn-primary px-4 fw-semibold" (click)="guardarExistencias()" [disabled]="guardando">
+              <i class="fa fa-save me-2"></i> {{ guardando ? 'Guardando...' : 'Agregar piezas' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL HISTORIAL DE MOVIMIENTOS -->
+    <div *ngIf="mostrarModalHistorial" class="modal-backdrop fade show"></div>
+    <div
+      class="modal fade"
+      [class.show]="mostrarModalHistorial"
+      [style.display]="mostrarModalHistorial ? 'block' : 'none'"
+      tabindex="-1">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-dark text-white">
+            <h5 class="modal-title fw-bold">
+              <i class="fa fa-history me-2"></i> Historial: {{ consumibleHistorialNombre }}
+            </h5>
+            <button type="button" class="btn-close btn-close-white" (click)="cerrarModalHistorial()"></button>
+          </div>
+
+          <div class="modal-body">
+            <div *ngIf="cargandoHistorial" class="text-center py-4 text-muted">
+              <i class="fa fa-spinner fa-spin me-2"></i> Cargando movimientos...
+            </div>
+
+            <div *ngIf="!cargandoHistorial && historialMovimientos.length === 0" class="text-center py-4 text-muted">
+              Aún no hay movimientos registrados para este consumible.
+            </div>
+
+            <div *ngIf="!cargandoHistorial && historialMovimientos.length > 0" class="table-responsive">
+              <table class="table table-sm table-bordered align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="text-center">Fecha</th>
+                    <th class="text-center">Tipo</th>
+                    <th class="text-center">Cantidad</th>
+                    <th class="text-center">Stock Anterior</th>
+                    <th class="text-center">Stock Resultante</th>
+                    <th>Descripción</th>
+                    <th class="text-center">Usuario</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let mov of historialMovimientos">
+                    <td class="text-center small">{{ formatearFechaHora(mov.fecha) }}</td>
+                    <td class="text-center">
+                      <span
+                        class="badge rounded-pill px-2 py-1"
+                        [ngClass]="mov.tipoMovimiento === 'ENTRADA' ? 'bg-success text-white' : 'bg-warning text-dark'">
+                        {{ mov.tipoMovimiento }}
+                      </span>
+                    </td>
+                    <td class="text-center fw-bold">
+                      {{ mov.tipoMovimiento === 'ENTRADA' ? '+' : '-' }}{{ mov.cantidad }}
+                    </td>
+                    <td class="text-center">{{ mov.stockAnterior }}</td>
+                    <td class="text-center fw-bold">{{ mov.stockResultante }}</td>
+                    <td class="small">{{ mov.descripcionMovimiento }}</td>
+                    <td class="text-center small">{{ mov.usuarioResponsable }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary px-4" (click)="cerrarModalHistorial()">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

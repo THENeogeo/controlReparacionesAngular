@@ -1,0 +1,281 @@
+<div class="card shadow mb-4 mt-4 mx-3">
+  <!-- Encabezado -->
+  <div class="card-header d-flex flex-row align-items-center justify-content-between bg-light py-3 border-bottom-0">
+    <h5 class="m-0 fw-bold text-primary">Registro de uso de consumibles</h5>
+    <span class="text-primary fw-bold fs-5">Registro / Consumibles</span>
+  </div>
+
+  <!-- Cuerpo -->
+  <div class="card-body" style="background-color: #e5e5e5;">
+    <!-- Barra de botones -->
+    <div class="mb-4">
+      <button
+        type="button"
+        class="btn btn-dark px-3 py-2 fw-semibold me-2"
+        style="border-radius: 4px;"
+        routerLink="/dashboard">
+        <i class="fa fa-arrow-left me-2"></i> Regresar
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-success px-3 py-2 fw-semibold"
+        style="border-radius: 4px;"
+        routerLink="/consumibles">
+        <i class="fa fa-list me-2"></i> Consumibles registrados
+      </button>
+    </div>
+
+    <!-- Información -->
+    <div
+      class="alert rounded-0 mb-4 px-4 py-3 d-flex align-items-center"
+      style="background-color: #7792a7; border: none; border-bottom: 2px solid #7792a7;">
+      <div>
+        <h4 class="mb-1 text-dark">Registrar uso de consumible</h4>
+        <p class="mb-0 text-dark">
+          <i class="fa fa-plus me-1"></i>
+          <strong>*</strong>
+          Completa la información del formulario para registrar el uso de un consumible. Asegúrate de ingresar los datos correctamente antes de enviar el formulario.
+        </p>
+      </div>
+    </div>
+
+    <!-- Formulario de registro -->
+    <form [formGroup]="formConsumible">
+
+      <!-- SECCIÓN 1: Información del consumible -->
+      <div class="d-flex align-items-center mb-3 mt-2">
+        <span class="badge bg-primary rounded-circle p-2 fs-5 me-2" style="width: 35px; height: 35px;">1</span>
+        <div>
+          <h5 class="m-0 fw-bold text-dark">Información del consumible</h5>
+          <small class="text-muted">Selecciona el tipo de consumible, el artículo, las unidades solicitadas e ingresa el código, unidad y vale.</small>
+        </div>
+      </div>
+
+      <!-- Nivel 1: Tipo de consumible, Consumible, Unidades solicitadas y Unidades disponibles -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Tipo de consumible <span class="text-danger">*</span></label>
+          <select
+            class="form-select bg-light"
+            formControlName="idTipoConsumible"
+            (change)="onTipoConsumibleChange()"
+            [ngClass]="{'is-invalid': formConsumible.get('idTipoConsumible')?.invalid && formConsumible.get('idTipoConsumible')?.touched}">
+            <option value="">Selecciona una opción</option>
+            <option *ngFor="let tipo of tiposConsumibles" [value]="tipo.idTipoConsumible">
+              {{ tipo.tipoConsumibleDescripcion }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Consumible <span class="text-danger">*</span></label>
+          <select
+            class="form-select bg-light"
+            formControlName="idConsumible"
+            (change)="onConsumibleChange()"
+            [ngClass]="{'is-invalid': formConsumible.get('idConsumible')?.invalid && formConsumible.get('idConsumible')?.touched}">
+            <option value="">Selecciona una opción</option>
+            <option *ngFor="let cons of consumibles" [value]="cons.idConsumible">
+              {{ cons.consumibleDescripcion }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Unidades solicitadas <span class="text-danger">*</span></label>
+          <input
+            type="number"
+            min="1"
+            class="form-control bg-light"
+            formControlName="unidadesSolicitadas"
+            placeholder="Ej. 1"
+            (input)="actualizarVistaStock()"
+            (change)="actualizarVistaStock()"
+            [ngClass]="{'is-invalid': (formConsumible.get('unidadesSolicitadas')?.invalid && formConsumible.get('unidadesSolicitadas')?.touched) || excedeStock}">
+          <small *ngIf="excedeStock" class="text-danger fw-semibold">
+            <i class="fa fa-exclamation-triangle me-1"></i> Máx. {{ stockActual }} disponibles.
+          </small>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Unidades disponibles</label>
+          <input
+            type="text"
+            class="form-control fw-bold"
+            formControlName="unidadesDisponibles"
+            placeholder="Sin seleccionar"
+            readonly
+            [ngClass]="{
+              'text-success border-success': stockRestante !== null && stockRestante > 0,
+              'text-warning border-warning': stockRestante === 0 && stockActual !== null && stockActual > 0,
+              'text-danger border-danger': stockActual === 0 || (stockRestante !== null && stockRestante < 0)
+            }">
+          <small *ngIf="stockActual === 0" class="text-danger fw-semibold">
+            <i class="fa fa-exclamation-circle me-1"></i> Sin existencias en inventario.
+          </small>
+        </div>
+      </div>
+
+      <!-- Nivel 2: Código, Unidad (Modelos de impresora) y Número de vale -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Código <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control bg-light"
+            formControlName="codigo"
+            maxlength="30"
+            placeholder="Ej. 9319112"
+            [ngClass]="{'is-invalid': formConsumible.get('codigo')?.invalid && formConsumible.get('codigo')?.touched}">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Unidad <span class="text-danger">*</span></label>
+          <select
+            class="form-select bg-light"
+            formControlName="unidad"
+            [ngClass]="{'is-invalid': formConsumible.get('unidad')?.invalid && formConsumible.get('unidad')?.touched}">
+            <option value="">Selecciona un modelo de impresora</option>
+            <option *ngFor="let mod of modelosImpresora" [value]="mod.descripcion">
+              {{ mod.marca?.descripcion ? mod.marca.descripcion + ' - ' + mod.descripcion : mod.descripcion }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Número de vale <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control bg-light"
+            formControlName="numeroVale"
+            maxlength="30"
+            placeholder="Ej. 00125"
+            [ngClass]="{'is-invalid': formConsumible.get('numeroVale')?.invalid && formConsumible.get('numeroVale')?.touched}">
+        </div>
+      </div>
+
+      <hr class="text-muted mb-4">
+
+      <!-- SECCIÓN 2: Detalles del registro -->
+      <div class="d-flex align-items-center mb-3">
+        <span class="badge bg-primary rounded-circle p-2 fs-5 me-2" style="width: 35px; height: 35px;">2</span>
+        <div>
+          <h5 class="m-0 fw-bold text-dark">Detalles del registro</h5>
+          <small class="text-muted">Especifica las observaciones o motivo de entrega del consumible.</small>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Descripción del registro <span class="text-danger">*</span></label>
+          <textarea
+            class="form-control bg-light"
+            rows="3"
+            formControlName="descripcionRegistro"
+            maxlength="200"
+            placeholder="Describe el uso o entrega del consumible..."
+            [ngClass]="{'is-invalid': formConsumible.get('descripcionRegistro')?.invalid && formConsumible.get('descripcionRegistro')?.touched}"></textarea>
+        </div>
+      </div>
+
+      <hr class="text-muted mb-4">
+
+      <!-- SECCIÓN 3: Área, número de área y fechas -->
+      <div class="d-flex align-items-center mb-3">
+        <span class="badge bg-primary rounded-circle p-2 fs-5 me-2" style="width: 35px; height: 35px;">3</span>
+        <div>
+          <h5 class="m-0 fw-bold text-dark">Información adicional</h5>
+          <small class="text-muted">Área solicitante, número de área y fechas de registro y entrega.</small>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-8">
+          <label class="form-label small fw-semibold">Área <span class="text-danger">*</span></label>
+          <select
+            class="form-select bg-light"
+            formControlName="idArea"
+            [ngClass]="{'is-invalid': formConsumible.get('idArea')?.invalid && formConsumible.get('idArea')?.touched}">
+            <option value="">Selecciona un área</option>
+            <option *ngFor="let area of areas" [value]="area.idArea">
+              {{ area.descripcion }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Número de área <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control bg-light"
+            formControlName="numeroArea"
+            maxlength="30"
+            placeholder="Ej. 12"
+            [ngClass]="{'is-invalid': formConsumible.get('numeroArea')?.invalid && formConsumible.get('numeroArea')?.touched}">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Fecha de registro <span class="text-danger">*</span></label>
+          <input
+            type="date"
+            class="form-control bg-light"
+            formControlName="fechaRegistro"
+            [ngClass]="{'is-invalid': formConsumible.get('fechaRegistro')?.invalid && formConsumible.get('fechaRegistro')?.touched}">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Fecha de entrega <span class="text-danger">*</span></label>
+          <input
+            type="date"
+            class="form-control bg-light"
+            formControlName="fechaEntrega"
+            [ngClass]="{'is-invalid': formConsumible.get('fechaEntrega')?.invalid && formConsumible.get('fechaEntrega')?.touched}">
+        </div>
+      </div>
+
+      <!-- BOTONES -->
+      <div class="d-flex justify-content-between mt-4">
+        <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="mostrarModal = true">
+          <i class="fa fa-eraser me-2"></i> Limpiar formulario
+        </button>
+        <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" (click)="guardarConsumible()">
+          <i class="fa fa-save me-2"></i> Guardar consumible
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+<!-- Fondo oscuro del modal -->
+<div *ngIf="mostrarModal" class="modal-backdrop fade show" style="z-index: 1040;"></div>
+
+<!-- Modal -->
+<div *ngIf="mostrarModal" class="modal fade show d-block" tabindex="-1" style="z-index: 1050;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-light border-bottom-0 rounded-top-4">
+        <h5 class="modal-title fw-bold text-dark">
+          <i class="fa fa-exclamation-triangle text-warning me-2"></i> Confirmar acción
+        </h5>
+        <button type="button" class="btn-close" (click)="mostrarModal = false"></button>
+      </div>
+      <div class="modal-body text-dark px-4 py-4 fs-6">
+        ¿Estás seguro de que deseas limpiar todo el formulario? <br>
+        <span class="text-muted small">Se perderán todos los datos que hayas ingresado.</span>
+      </div>
+      <div class="modal-footer border-top-0 bg-light rounded-bottom-4">
+        <button type="button" class="btn btn-outline-secondary px-4 fw-semibold" (click)="mostrarModal = false">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-danger px-4 fw-semibold shadow-sm" (click)="borrarTodo(); mostrarModal = false;">
+          Sí, limpiar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

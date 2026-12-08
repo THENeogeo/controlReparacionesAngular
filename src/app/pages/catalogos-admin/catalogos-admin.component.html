@@ -1,250 +1,321 @@
-<div class="card shadow mb-4 mt-4 mx-3"> 
-    <!-- Encabezado y Botón (Se quedan igual) -->
-    <div class="card-header d-flex flex-row align-items-center justify-content-between bg-light py-3 border-bottom-0">
-        <h5 class="m-0 fw-bold text-primary">Administración de catálogos</h5>
-        <span class="text-primary fw-bold fs-5">Administración / Catálogos</span>
+<div class="card shadow mb-4 mt-4 mx-md-3">
+  <!-- Encabezado y Botón -->
+  <div class="card-header d-flex flex-row align-items-center justify-content-between bg-light py-3 border-bottom-0">
+    <h5 class="m-0 fw-bold text-primary">Administración de catálogos</h5>
+    <span class="text-primary fw-bold fs-5">Administración / Catálogos</span>
+  </div>
+
+  <!-- Cuerpo -->
+  <div class="card-body" style="background-color: #e5e5e5;">
+    <!-- Barra de botones -->
+    <div class="mb-4">
+      <button
+        type="button"
+        class="btn btn-dark px-3 py-2 fw-semibold me-2"
+        style="border-radius: 4px;"
+        onclick="window.location.href='/dashboard'">
+        <i class="fa fa-arrow-left me-2"></i> Regresar
+      </button>
     </div>
 
-    <!-- Cuerpo -->
-    <div class="card-body" style="background-color: #e5e5e5;"> 
-        <!-- Barra de botónes -->   
-        <div class="mb-4">
-            <!-- Botón de regresar -->
-            <button type="button" class="btn btn-outline-warning px-3 py-2 fw-semibold me-2" style="border-radius: 4px;" onclick="window.location.href='/dashboard'">
-                <i class="fa fa-file-alt me-2"></i> Regresar
-            </button>
-        </div>
-
-        <!-- Información -->
-        <div class="alert rounded-0 mb-4 px-4 py-3 d-flex align-items-center" style="background-color: #8ce1f6; border: none; border-bottom: 2px solid #5ab0c5;">
-            <div>
-                <h4 class="mb-1 text-dark">Catálogos</h4>
-                <p class="mb-0 text-dark">
-                <i class="fa fa-search me-1"></i> <strong>Administra</strong> los catálogos del sistema, como equipos, marcas, modelos y sus estatus.
-                </p>
-            </div>
-        </div>
-
-        <!-- CUADRÍCULA DE TARJETAS DE NAVEGACIÓN -->
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-5">
-            
-            <!-- 1. Tipos de Equipo -->
-            <div class="col">
-                <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
-                     [style.background-color]="catalogoActivo === 'equipos' ? '#e6f4ea' : '#ffffff'"
-                     [style.border]="catalogoActivo === 'equipos' ? '2px solid #28a745' : '1px solid #e0e0e0'"
-                     (click)="cambiarCatalogo('equipos')">
-                    <i class="fa fa-desktop fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'equipos' ? '#1e7e34' : '#6c757d'}"></i>
-                    <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'equipos' ? '#1e7e34' : '#212529'}">Tipos de equipo</h6>
-                    <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Categorías principales</small>
-                </div>
-            </div>
-
-            <!-- 2. Marcas -->
-            <div class="col">
-                <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
-                     [style.background-color]="catalogoActivo === 'marcas' ? '#e6f4ea' : '#ffffff'"
-                     [style.border]="catalogoActivo === 'marcas' ? '2px solid #28a745' : '1px solid #e0e0e0'"
-                     (click)="cambiarCatalogo('marcas')">
-                    <i class="fa fa-tags fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'marcas' ? '#1e7e34' : '#6c757d'}"></i>
-                    <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'marcas' ? '#1e7e34' : '#212529'}">Marcas</h6>
-                    <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Fabricantes de equipos</small>
-                </div>
-            </div>
-
-            <!-- 3. Modelos -->
-            <div class="col">
-                <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
-                     [style.background-color]="catalogoActivo === 'modelos' ? '#e6f4ea' : '#ffffff'"
-                     [style.border]="catalogoActivo === 'modelos' ? '2px solid #28a745' : '1px solid #e0e0e0'"
-                     (click)="cambiarCatalogo('modelos')">
-                    <i class="fa fa-cubes fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'modelos' ? '#1e7e34' : '#6c757d'}"></i>
-                    <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'modelos' ? '#1e7e34' : '#212529'}">Modelos</h6>
-                    <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Modelos por marca</small>
-                </div>
-            </div>
-
-            <!-- 4. Refacciones -->
-            <div class="col">
-                <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
-                     [style.background-color]="catalogoActivo === 'refacciones' ? '#e6f4ea' : '#ffffff'"
-                     [style.border]="catalogoActivo === 'refacciones' ? '2px solid #28a745' : '1px solid #e0e0e0'"
-                     (click)="cambiarCatalogo('refacciones')">
-                    <i class="fa fa-cogs fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'refacciones' ? '#1e7e34' : '#6c757d'}"></i>
-                    <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'refacciones' ? '#1e7e34' : '#212529'}">Refacciones</h6>
-                    <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Componentes y piezas</small>
-                </div>
-            </div>
-
-            <!-- 5. Consumibles (Pendiente) -->
-            <div class="col">
-                <div class="card h-100 text-center py-3 shadow-sm opacity-50" style="cursor: not-allowed; background-color: #ffffff; border: 1px solid #e0e0e0;">
-                    <i class="fa fa-list-alt fa-2x text-secondary mb-2"></i>
-                    <h6 class="fw-bold mb-1 text-dark">Consumibles</h6>
-                    <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Artículos de consumo</small>
-                </div>
-            </div>
-        </div>
-
-        <!-- SECCIÓN DE LA TABLA DINÁMICA -->
-        <div class="card border-0 shadow-sm rounded-3 bg-light">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center rounded-top">
-                <div class="d-flex align-items-center">
-                    <div class="bg-primary text-white rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                        <i class="fa fa-table"></i>
-                    </div>
-                    <div>
-                        <h5 class="m-0 fw-bold text-dark">{{ titulos[catalogoActivo].titulo }}</h5>
-                        <small class="text-muted">{{ titulos[catalogoActivo].subtitulo }}</small>
-                    </div>
-                </div>
-                <!-- Botón para agregar registro en los catálogos-->
-                <button class="btn btn-primary px-4 fw-semibold rounded-pill shadow-sm" (click)="abrirModalCrear()">
-                    <i class="fa fa-plus me-1"></i> Agregar registro
-                </button>
-                <!-- <button class="btn btn-primary px-4 fw-semibold rounded-pill shadow-sm">
-                    <i class="fa fa-plus me-1"></i> Agregar registro
-                </button> -->
-            </div>
-
-            <div class="card-body bg-white rounded-bottom">
-                <div class="d-flex justify-content-between mb-3">
-                    <div class="input-group" style="width: 300px;">
-                        <span class="input-group-text bg-white text-muted border-end-0"><i class="fa fa-search"></i></span>
-                        <input type="text" class="form-control border-start-0 ps-0" placeholder="Buscar descripción..." 
-                               [(ngModel)]="terminoBusqueda" (keyup)="aplicarFiltros()">
-                    </div>
-                    <div>
-                        <label class="small text-muted me-2">Estado</label>
-                        <select class="form-select form-select-sm d-inline-block w-auto" [(ngModel)]="filtroEstado" (change)="aplicarFiltros()">
-                            <option value="Todos">Todos</option>
-                            <option value="Activos">Activos</option>
-                            <option value="Inactivos">Inactivos</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Tabla Dinámica -->
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-secondary fw-semibold">ID</th>
-                                <th class="text-secondary fw-semibold">Descripción</th>
-                                <!-- Columnas relacionales dinámicas -->
-                                <th *ngIf="catalogoActivo === 'modelos'" class="text-secondary fw-semibold">Marca</th>
-                                <th *ngIf="catalogoActivo !== 'equipos'" class="text-secondary fw-semibold">Tipo de Equipo</th>
-                                
-                                <th class="text-secondary fw-semibold">Estado</th>
-                                <th class="text-secondary fw-semibold text-center">Editar</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let item of datosFiltrados">
-                                <td class="fw-medium text-dark">{{ obtenerId(item) }}</td>
-                                <td>{{ item.descripcion }}</td>
-                                
-                                <!-- Relaciones -->
-                                <td *ngIf="catalogoActivo === 'modelos'">{{ item.marca?.descripcion }}</td>
-                                <td *ngIf="catalogoActivo === 'modelos'">{{ item.marca?.tipoEquipo?.descripcion }}</td>
-                                <td *ngIf="catalogoActivo === 'marcas' || catalogoActivo === 'refacciones'">{{ item.tipoEquipo?.descripcion }}</td>
-
-                                <td>
-                                    <span class="badge px-3 py-2 rounded-pill user-select-none" style="cursor: pointer; transition: all 0.2s ease;"
-                                          [ngClass]="item.estatus === 1 ? 'bg-success text-white' : 'bg-danger text-white'"
-                                          (click)="cambiarEstatus(item)" title="Clic para cambiar estatus">
-                                        <i class="fa me-1" [ngClass]="item.estatus === 1 ? 'fa-check-circle' : 'fa-times-circle'"></i>
-                                        {{ item.estatus === 1 ? 'Activo' : 'Inactivo' }}
-                                    </span>
-                                </td>
-                                <td class="text-center">
-                                    <button class="btn btn-primary text-white me-2 px-3" title="Editar" (click)="abrirModalEditar(item)">
-                                        <i class="fa fa-edit"></i>
-                                    </button>
-                                    <!-- <button class="btn btn-danger text-white px-3" title="Eliminar" (click)="abrirModalEliminar(item)">
-                                        <i class="fa fa-trash"></i>
-                                    </button> -->
-                                </td>
-                            </tr>
-                            <tr *ngIf="datosFiltrados.length === 0">
-                                <td colspan="6" class="text-center py-4 text-muted">
-                                    <i class="fa fa-info-circle me-2"></i> No se encontraron registros.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mt-3">
-                    <small class="text-muted">Mostrando {{ datosFiltrados.length }} de {{ datosOriginales.length }} registros totales</small>
-                </div>
-            </div>
-        </div>
+    <!-- Información -->
+    <div class="alert rounded-0 mb-4 px-4 py-3 d-flex align-items-center" style="background-color: #7792a7; border: none; border-bottom: 2px solid #7792a7;">
+      <div>
+        <h4 class="mb-1 text-dark">Catálogos</h4>
+        <p class="mb-0 text-dark">
+          <i class="fa fa-search me-1"></i> <strong>Selecciona</strong> una categoría (Refacciones o Consumibles) para desplegar sus catálogos.
+        </p>
+      </div>
     </div>
 
-    <!-- MODAL DE EDICIÓN DINÁMICO -->
-    <div *ngIf="mostrarModalEditar" class="modal-backdrop fade show"></div>
-    <div class="modal fade" [class.show]="mostrarModalEditar" [style.display]="mostrarModalEditar ? 'block' : 'none'" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header bg-primary text-white border-bottom-0">
-                    <!-- El título cambia dinámicamente -->
-                    <h5 class="modal-title fw-bold">
-                            <i class="fa me-2" [ngClass]="itemSeleccionadoId ? 'fa-edit' : 'fa-plus-circle'"></i>
-                            {{ itemSeleccionadoId ? 'Editar' : 'Agregar' }} {{ titulos[catalogoActivo].titulo }}
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" (click)="cerrarModalEditar()"></button>
-                </div>
-                <!-- <div class="modal-header bg-primary text-white border-bottom-0">
-                    <h5 class="modal-title fw-bold"><i class="fa fa-edit me-2"></i>Editar {{ titulos[catalogoActivo].titulo }}</h5>
-                    <button type="button" class="btn-close btn-close-white" (click)="cerrarModalEditar()"></button>
-                </div> -->
-                
-                <div class="modal-body px-4 py-4">
-                    <form [formGroup]="formEditar">
-                        <!-- Campo Común: Descripción -->
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Descripción</label>
-                            <input type="text" class="form-control bg-light" formControlName="descripcion" 
-                                   [ngClass]="{'is-invalid': formEditar.get('descripcion')?.invalid && formEditar.get('descripcion')?.touched}">
-                        </div>
-
-                        <!-- Campo para Marcas, Modelos y Refacciones -->
-                        <div class="mb-3" *ngIf="catalogoActivo !== 'equipos'">
-                            <label class="form-label small fw-bold text-dark">Tipo de equipo</label>
-                            <select class="form-select bg-light" formControlName="idTipoEquipo" (change)="onTipoEquipoChangeModal()"
-                                    [ngClass]="{'is-invalid': formEditar.get('idTipoEquipo')?.invalid && formEditar.get('idTipoEquipo')?.touched}">
-                                <option [ngValue]="null">Seleccione...</option>
-                                <option *ngFor="let eq of tiposEquipoList" [value]="eq.idTipoEquipo">{{ eq.descripcion }}</option>
-                            </select>
-                        </div>
-
-                        <!-- Campo exclusivo para Modelos -->
-                        <div class="mb-3" *ngIf="catalogoActivo === 'modelos'">
-                            <label class="form-label small fw-bold text-dark">Marca</label>
-                            <select class="form-select bg-light" formControlName="idMarca"
-                                    [ngClass]="{'is-invalid': formEditar.get('idMarca')?.invalid && formEditar.get('idMarca')?.touched}">
-                                <option [ngValue]="null">Seleccione...</option>
-                                <option *ngFor="let marca of marcasList" [value]="marca.idMarca">{{ marca.descripcion }}</option>
-                            </select>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="modal-footer border-0 bg-light d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="cerrarModalEditar()" [disabled]="guardando">Cancelar</button>
-                    
-                    <button type="button" class="btn btn-primary px-4 fw-semibold text-white shadow-sm" 
-                            (click)="guardarEdicion()" [disabled]="guardando">
-                        <i class="fa fa-spinner fa-spin me-2" *ngIf="guardando"></i>
-                        {{ guardando ? 'Guardando...' : (itemSeleccionadoId ? 'Guardar Cambios' : 'Registrar') }}
-                    </button>
-                </div>
-                <!-- <div class="modal-footer border-0 bg-light d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="cerrarModalEditar()">Cancelar</button>
-                    <button type="button" class="btn btn-primary px-4 fw-semibold text-white shadow-sm" (click)="guardarEdicion()">Guardar Cambios</button>
-                </div> -->
-            </div>
+    <!-- NIVEL 1: 2 OPCIONES DESPLEGABLES (REFACCIONES Y CONSUMIBLES) -->
+    <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+      <!-- Opción 1: Refacciones -->
+      <div class="col">
+        <div class="card h-100 text-center py-4 shadow-sm position-relative" style="cursor: pointer; transition: all 0.2s ease;"
+          [style.background-color]="moduloActivo === 'refacciones' ? '#e7f1ff' : '#ffffff'"
+          [style.border]="moduloActivo === 'refacciones' ? '2px solid #0d6efd' : '1px solid #e0e0e0'"
+          (click)="toggleModulo('refacciones')">
+          <span class="position-absolute top-0 end-0 m-3">
+            <i class="fa"
+              [ngClass]="moduloActivo === 'refacciones' ? 'fa-chevron-up text-primary' : 'fa-chevron-down text-muted'"></i>
+          </span>
+          <i class="fa fa-wrench fa-2x mb-2" [ngStyle]="{'color': moduloActivo === 'refacciones' ? '#0d6efd' : '#6c757d'}"></i>
+          <h5 class="fw-bold mb-1" [ngStyle]="{'color': moduloActivo === 'refacciones' ? '#0d6efd' : '#212529'}">Refacciones</h5>
+          <small class="text-muted d-block px-3">Tipos de equipo, marcas, modelos y refacciones</small>
         </div>
-    </div>        
+      </div>
+
+      <!-- Opción 2: Consumibles -->
+      <div class="col">
+        <div class="card h-100 text-center py-4 shadow-sm position-relative" style="cursor: pointer; transition: all 0.2s ease;"
+          [style.background-color]="moduloActivo === 'consumibles' ? '#e7f1ff' : '#ffffff'"
+          [style.border]="moduloActivo === 'consumibles' ? '2px solid #0d6efd' : '1px solid #e0e0e0'"
+          (click)="toggleModulo('consumibles')">
+          <span class="position-absolute top-0 end-0 m-3">
+            <i class="fa"
+              [ngClass]="moduloActivo === 'consumibles' ? 'fa-chevron-up text-primary' : 'fa-chevron-down text-muted'"></i>
+          </span>
+          <i class="fa fa-archive fa-2x mb-2" [ngStyle]="{'color': moduloActivo === 'consumibles' ? '#0d6efd' : '#6c757d'}"></i>
+          <h5 class="fw-bold mb-1" [ngStyle]="{'color': moduloActivo === 'consumibles' ? '#0d6efd' : '#212529'}">Consumibles</h5>
+          <small class="text-muted d-block px-3">Tipos de consumible y artículos de consumo</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- NIVEL 2A: SUB-CATÁLOGOS DE REFACCIONES (Se despliega al dar clic en Refacciones) -->
+    <div *ngIf="moduloActivo === 'refacciones'" class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+      <!-- 1. Tipos de Equipo -->
+      <div class="col">
+        <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
+          [style.background-color]="catalogoActivo === 'equipos' ? '#e6f4ea' : '#ffffff'"
+          [style.border]="catalogoActivo === 'equipos' ? '2px solid #28a745' : '1px solid #e0e0e0'"
+          (click)="cambiarCatalogo('equipos')">
+          <i class="fa fa-desktop fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'equipos' ? '#1e7e34' : '#6c757d'}"></i>
+          <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'equipos' ? '#1e7e34' : '#212529'}">Tipos de equipo</h6>
+          <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Categorías principales</small>
+        </div>
+      </div>
+
+      <!-- 2. Marcas -->
+      <div class="col">
+        <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
+          [style.background-color]="catalogoActivo === 'marcas' ? '#e6f4ea' : '#ffffff'"
+          [style.border]="catalogoActivo === 'marcas' ? '2px solid #28a745' : '1px solid #e0e0e0'"
+          (click)="cambiarCatalogo('marcas')">
+          <i class="fa fa-tags fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'marcas' ? '#1e7e34' : '#6c757d'}"></i>
+          <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'marcas' ? '#1e7e34' : '#212529'}">Marcas</h6>
+          <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Fabricantes de equipos</small>
+        </div>
+      </div>
+
+      <!-- 3. Modelos -->
+      <div class="col">
+        <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
+          [style.background-color]="catalogoActivo === 'modelos' ? '#e6f4ea' : '#ffffff'"
+          [style.border]="catalogoActivo === 'modelos' ? '2px solid #28a745' : '1px solid #e0e0e0'"
+          (click)="cambiarCatalogo('modelos')">
+          <i class="fa fa-cubes fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'modelos' ? '#1e7e34' : '#6c757d'}"></i>
+          <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'modelos' ? '#1e7e34' : '#212529'}">Modelos</h6>
+          <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Modelos por marca</small>
+        </div>
+      </div>
+
+      <!-- 4. Refacciones -->
+      <div class="col">
+        <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
+          [style.background-color]="catalogoActivo === 'refacciones' ? '#e6f4ea' : '#ffffff'"
+          [style.border]="catalogoActivo === 'refacciones' ? '2px solid #28a745' : '1px solid #e0e0e0'"
+          (click)="cambiarCatalogo('refacciones')">
+          <i class="fa fa-cogs fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'refacciones' ? '#1e7e34' : '#6c757d'}"></i>
+          <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'refacciones' ? '#1e7e34' : '#212529'}">Refacciones</h6>
+          <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Componentes y piezas</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- NIVEL 2B: SUB-CATÁLOGOS DE CONSUMIBLES (Se despliega al dar clic en Consumibles) -->
+    <div *ngIf="moduloActivo === 'consumibles'" class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+      <!-- 1. Tipos de consumible -->
+      <div class="col">
+        <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
+          [style.background-color]="catalogoActivo === 'tiposConsumibles' ? '#e6f4ea' : '#ffffff'"
+          [style.border]="catalogoActivo === 'tiposConsumibles' ? '2px solid #28a745' : '1px solid #e0e0e0'"
+          (click)="cambiarCatalogo('tiposConsumibles')">
+          <i class="fa fa-th-large fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'tiposConsumibles' ? '#1e7e34' : '#6c757d'}"></i>
+          <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'tiposConsumibles' ? '#1e7e34' : '#212529'}">Tipos de consumible</h6>
+          <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Categorías de consumibles</small>
+        </div>
+      </div>
+
+      <!-- 2. Consumibles -->
+      <div class="col">
+        <div class="card h-100 text-center py-3 shadow-sm" style="cursor: pointer; transition: all 0.2s ease;"
+          [style.background-color]="catalogoActivo === 'consumibles' ? '#e6f4ea' : '#ffffff'"
+          [style.border]="catalogoActivo === 'consumibles' ? '2px solid #28a745' : '1px solid #e0e0e0'"
+          (click)="cambiarCatalogo('consumibles')">
+          <i class="fa fa-list-alt fa-2x mb-2" [ngStyle]="{'color': catalogoActivo === 'consumibles' ? '#1e7e34' : '#6c757d'}"></i>
+          <h6 class="fw-bold mb-1" [ngStyle]="{'color': catalogoActivo === 'consumibles' ? '#1e7e34' : '#212529'}">Consumibles</h6>
+          <small class="text-muted d-block px-2" style="font-size: 0.75rem;">Artículos de consumo</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN DE LA TABLA DINÁMICA (Solo visible cuando hay un módulo desplegado) -->
+    <div *ngIf="moduloActivo && catalogoActivo" class="card border-0 shadow-sm rounded-3 bg-light">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center rounded-top">
+        <div class="d-flex align-items-center">
+          <div class="bg-primary text-white rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+            <i class="fa fa-table"></i>
+          </div>
+          <div>
+            <h5 class="m-0 fw-bold text-dark">{{ titulos[catalogoActivo].titulo }}</h5>
+            <small class="text-muted">{{ titulos[catalogoActivo].subtitulo }}</small>
+          </div>
+        </div>
+        <!-- Botón para agregar registro en los catálogos -->
+        <button class="btn btn-primary px-4 fw-semibold rounded-pill shadow-sm" (click)="abrirModalCrear()">
+          <i class="fa fa-plus me-1"></i> Agregar registro
+        </button>
+      </div>
+
+      <div class="card-body bg-white rounded-bottom">
+        <div class="d-flex justify-content-between mb-3">
+          <div class="input-group" style="width: 300px;">
+            <span class="input-group-text bg-white text-muted border-end-0"><i class="fa fa-search"></i></span>
+            <input type="text" class="form-control border-start-0 ps-0" placeholder="Buscar descripción..."
+              [(ngModel)]="terminoBusqueda" (keyup)="aplicarFiltros()">
+          </div>
+          <div>
+            <label class="small text-muted me-2">Estado</label>
+            <select class="form-select form-select-sm d-inline-block w-auto" [(ngModel)]="filtroEstado" (change)="aplicarFiltros()">
+              <option value="Todos">Todos</option>
+              <option value="Activos">Activos</option>
+              <option value="Inactivos">Inactivos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tabla Dinámica -->
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="text-secondary fw-semibold">ID</th>
+                <th *ngIf="catalogoActivo === 'consumibles'" class="text-secondary fw-semibold">Código</th>
+                <th class="text-secondary fw-semibold">Descripción</th>
+                <th *ngIf="catalogoActivo === 'consumibles'" class="text-secondary fw-semibold">Unidad</th>
+
+                <!-- Columnas relacionales dinámicas -->
+                <th *ngIf="catalogoActivo === 'modelos'" class="text-secondary fw-semibold">Marca</th>
+                <th *ngIf="catalogoActivo === 'marcas' || catalogoActivo === 'modelos' || catalogoActivo === 'refacciones'" class="text-secondary fw-semibold">Tipo de Equipo</th>
+                <th *ngIf="catalogoActivo === 'consumibles'" class="text-secondary fw-semibold">Tipo de Consumible</th>
+
+                <th class="text-secondary fw-semibold">Estado</th>
+                <th class="text-secondary fw-semibold text-center">Editar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of datosFiltrados">
+                <td class="fw-medium text-dark">{{ obtenerId(item) }}</td>
+                <td *ngIf="catalogoActivo === 'consumibles'">{{ item.consumibleCodigo }}</td>
+                <td>{{ obtenerDescripcion(item) }}</td>
+                <td *ngIf="catalogoActivo === 'consumibles'">{{ item.consumibleUnidad }}</td>
+
+                <!-- Relaciones -->
+                <td *ngIf="catalogoActivo === 'modelos'">{{ item.marca?.descripcion }}</td>
+                <td *ngIf="catalogoActivo === 'modelos'">{{ item.marca?.tipoEquipo?.descripcion }}</td>
+                <td *ngIf="catalogoActivo === 'marcas' || catalogoActivo === 'refacciones'">{{ item.tipoEquipo?.descripcion }}</td>
+                <td *ngIf="catalogoActivo === 'consumibles'">{{ item.tipoConsumibleId?.tipoConsumibleDescripcion }}</td>
+
+                <td>
+                  <span class="badge px-3 py-2 rounded-pill user-select-none" style="cursor: pointer; transition: all 0.2s ease;"
+                    [ngClass]="item.estatus === 1 ? 'bg-success text-white' : 'bg-danger text-white'"
+                    (click)="cambiarEstatus(item)" title="Clic para cambiar estatus">
+                    <i class="fa me-1" [ngClass]="item.estatus === 1 ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                    {{ item.estatus === 1 ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-primary text-white me-2 px-3" title="Editar" (click)="abrirModalEditar(item)">
+                    <i class="fa fa-edit"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="datosFiltrados.length === 0">
+                <td colspan="7" class="text-center py-4 text-muted">
+                  <i class="fa fa-info-circle me-2"></i> No se encontraron registros.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <small class="text-muted">Mostrando {{ datosFiltrados.length }} de {{ datosOriginales.length }} registros totales</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EDICIÓN / CREACIÓN DINÁMICO -->
+  <div *ngIf="mostrarModalEditar && catalogoActivo" class="modal-backdrop fade show"></div>
+  <div class="modal fade" [class.show]="mostrarModalEditar" [style.display]="mostrarModalEditar ? 'block' : 'none'" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-primary text-white border-bottom-0">
+          <h5 class="modal-title fw-bold">
+            <i class="fa me-2" [ngClass]="itemSeleccionadoId ? 'fa-edit' : 'fa-plus-circle'"></i>
+            {{ itemSeleccionadoId ? 'Editar' : 'Agregar' }} {{ titulos[catalogoActivo]?.titulo }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarModalEditar()"></button>
+        </div>
+
+        <div class="modal-body px-4 py-4">
+          <form [formGroup]="formEditar">
+            <!-- Campo exclusivo para Consumibles: Código -->
+            <div class="mb-3" *ngIf="catalogoActivo === 'consumibles'">
+              <label class="form-label small fw-bold text-dark">Código</label>
+              <input type="text" class="form-control bg-light" formControlName="consumibleCodigo" placeholder="Ej. 9319112"
+                [ngClass]="{'is-invalid': formEditar.get('consumibleCodigo')?.invalid && formEditar.get('consumibleCodigo')?.touched}">
+            </div>
+
+            <!-- Campo Común: Descripción -->
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-dark">Descripción</label>
+              <input type="text" class="form-control bg-light" formControlName="descripcion"
+                [ngClass]="{'is-invalid': formEditar.get('descripcion')?.invalid && formEditar.get('descripcion')?.touched}">
+            </div>
+
+            <!-- Campo exclusivo para Consumibles: Unidad -->
+            <div class="mb-3" *ngIf="catalogoActivo === 'consumibles'">
+              <label class="form-label small fw-bold text-dark">Unidad de medida</label>
+              <input type="text" class="form-control bg-light" formControlName="consumibleUnidad" placeholder="Ej. Pieza"
+                [ngClass]="{'is-invalid': formEditar.get('consumibleUnidad')?.invalid && formEditar.get('consumibleUnidad')?.touched}">
+            </div>
+
+            <!-- Campo exclusivo para Consumibles: Tipo de consumible -->
+            <div class="mb-3" *ngIf="catalogoActivo === 'consumibles'">
+              <label class="form-label small fw-bold text-dark">Tipo de consumible</label>
+              <select class="form-select bg-light" formControlName="idTipoConsumible"
+                [ngClass]="{'is-invalid': formEditar.get('idTipoConsumible')?.invalid && formEditar.get('idTipoConsumible')?.touched}">
+                <option [ngValue]="null">Seleccione...</option>
+                <option *ngFor="let tc of tiposConsumibleList" [value]="tc.idTipoConsumible">{{ tc.tipoConsumibleDescripcion }}</option>
+              </select>
+            </div>
+
+            <!-- Campo para Marcas, Modelos y Refacciones -->
+            <div class="mb-3" *ngIf="catalogoActivo === 'marcas' || catalogoActivo === 'modelos' || catalogoActivo === 'refacciones'">
+              <label class="form-label small fw-bold text-dark">Tipo de equipo</label>
+              <select class="form-select bg-light" formControlName="idTipoEquipo" (change)="onTipoEquipoChangeModal()"
+                [ngClass]="{'is-invalid': formEditar.get('idTipoEquipo')?.invalid && formEditar.get('idTipoEquipo')?.touched}">
+                <option [ngValue]="null">Seleccione...</option>
+                <option *ngFor="let eq of tiposEquipoList" [value]="eq.idTipoEquipo">{{ eq.descripcion }}</option>
+              </select>
+            </div>
+
+            <!-- Campo exclusivo para Modelos -->
+            <div class="mb-3" *ngIf="catalogoActivo === 'modelos'">
+              <label class="form-label small fw-bold text-dark">Marca</label>
+              <select class="form-select bg-light" formControlName="idMarca"
+                [ngClass]="{'is-invalid': formEditar.get('idMarca')?.invalid && formEditar.get('idMarca')?.touched}">
+                <option [ngValue]="null">Seleccione...</option>
+                <option *ngFor="let marca of marcasList" [value]="marca.idMarca">{{ marca.descripcion }}</option>
+              </select>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer border-0 bg-light d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="cerrarModalEditar()" [disabled]="guardando">Cancelar</button>
+
+          <button type="button" class="btn btn-primary px-4 fw-semibold text-white shadow-sm"
+            (click)="guardarEdicion()" [disabled]="guardando">
+            <i class="fa fa-spinner fa-spin me-2" *ngIf="guardando"></i>
+            {{ guardando ? 'Guardando...' : (itemSeleccionadoId ? 'Guardar Cambios' : 'Registrar') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

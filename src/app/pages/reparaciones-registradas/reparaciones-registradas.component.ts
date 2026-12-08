@@ -145,7 +145,7 @@ export class ReparacionesRegistradasComponent implements OnInit {
   seleccionarReparacion(reparacion: any): void {
     this.reparacionSeleccionada = reparacion;
     this.mostrarModalEliminar = true; // Abre el modal
-
+    document.body.classList.add('modal-open');
     console.log('Reparación seleccionada:',this.reparacionSeleccionada);
   }
 
@@ -153,6 +153,7 @@ export class ReparacionesRegistradasComponent implements OnInit {
   limpiarReparacionSeleccionada(): void {
     this.reparacionSeleccionada = null;
     this.mostrarModalEliminar = false; // Cierra el modal
+    document.body.classList.remove('modal-open');
   }
 
   // Elimina una reparación por su ID y actualiza la lista de reparaciones
@@ -286,6 +287,7 @@ export class ReparacionesRegistradasComponent implements OnInit {
 
   // Abre el modal de edición, desencadena la carga en cascada y muestra el modal
   abrirModalEditar(id: any): void {
+    document.body.classList.add('modal-open');
     this.crudService
       .get(`registro-reparacion/obtenerRegistroReparacionParaEditar/${id}`)
       .subscribe({
@@ -409,6 +411,7 @@ export class ReparacionesRegistradasComponent implements OnInit {
   cerrarModalEditar(): void {
     this.reparacionEditar = null;
     this.mostrarModalEditar = false;
+    document.body.classList.remove('modal-open');
   }
 
   // --- GETTERS PARA PAGINACIÓN ---

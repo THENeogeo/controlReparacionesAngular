@@ -1,0 +1,420 @@
+<div class="card shadow mb-4 mt-4 mx-md-3">
+  <!-- Encabezado -->
+  <div class="card-header d-flex flex-row align-items-center justify-content-between bg-light py-3 border-bottom-0">
+    <h5 class="m-0 fw-bold text-primary">Administración de consumibles</h5>
+    <span class="text-primary fw-bold fs-5">Administración / Consumibles</span>
+  </div>
+
+  <!-- Cuerpo -->
+  <div class="card-body" style="background-color: #e5e5e5;">
+    <!-- Barra de botones -->
+    <div class="mb-4">
+      <button
+        type="button"
+        class="btn btn-dark px-3 py-2 fw-semibold me-2"
+        style="border-radius: 4px;"
+        routerLink="/dashboard">
+        <i class="fa fa-arrow-left me-2"></i> Regresar
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-success px-3 py-2 fw-semibold"
+        style="border-radius: 4px;"
+        routerLink="/registrar-consumible">
+        <i class="fa fa-plus me-2"></i> Registrar uso de consumible
+      </button>
+    </div>
+
+    <!-- Banner de información -->
+    <div
+      class="alert rounded-0 mb-4 px-4 py-3 d-flex align-items-center"
+      style="background-color: #7792a7; border: none; border-bottom: 2px solid #7792a7;">
+      <div>
+        <h4 class="mb-1 text-dark">Uso de consumibles registrados</h4>
+        <p class="mb-0 text-dark">
+          <i class="fa fa-search me-1"></i>
+          <strong>Criterios de búsqueda:</strong>
+          Folio, Tipo de consumible, Consumible, Código, Unidad, No. Vale, Área, No. Área
+        </p>
+      </div>
+    </div>
+
+    <!-- Filtro por Tipo de consumible y Consumible -->
+    <div class="row g-3 mb-3 text-dark">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Filtrar por Tipo de consumible:</label>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="filtroTipoConsumible"
+          (change)="onFiltroTipoConsumibleChange()">
+          <option value="">Todos los tipos de consumible</option>
+          <option *ngFor="let tipo of tiposConsumibles" [value]="tipo.idTipoConsumible">
+            {{ tipo.tipoConsumibleDescripcion }}
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Filtrar por Consumible:</label>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="filtroConsumible"
+          [disabled]="!filtroTipoConsumible"
+          (change)="aplicarFiltros()">
+          <option value="">Todos los consumibles</option>
+          <option *ngFor="let cons of consumiblesFiltroCatalogo" [value]="cons.idConsumible">
+            {{ cons.consumibleDescripcion }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Barra superior -->
+    <div class="d-flex justify-content-between align-items-center mb-3 text-dark flex-wrap gap-2">
+      <!-- Cantidad de registros -->
+      <div class="d-flex align-items-center gap-2">
+        <span>Mostrar</span>
+        <select
+          class="form-select form-select-sm d-inline-block w-auto"
+          [(ngModel)]="tamanioPagina"
+          (change)="onTamanioPaginaChange()">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+        <span>registros</span>
+      </div>
+
+      <!-- Filtro por fechas -->
+      <div class="d-flex align-items-center gap-2">
+        <span>Filtrar de:</span>
+        <input
+          type="date"
+          class="form-control form-control-sm"
+          style="width: 150px;"
+          [(ngModel)]="fechaInicio">
+        <span>a</span>
+        <input
+          type="date"
+          class="form-control form-control-sm"
+          style="width: 150px;"
+          [(ngModel)]="fechaFin">
+
+        <button
+          type="button"
+          class="btn btn-sm btn-primary"
+          (click)="filtrarPorFechas()">
+          <i class="fa fa-filter me-1"></i> Filtrar
+        </button>
+
+        <button
+          *ngIf="fechaInicio || fechaFin || terminoBusqueda || filtroTipoConsumible || filtroConsumible"
+          type="button"
+          class="btn btn-sm btn-secondary"
+          (click)="limpiarFiltro()">
+          <i class="fa fa-times"></i> Limpiar
+        </button>
+      </div>
+
+      <!-- Buscador -->
+      <div class="d-flex align-items-center gap-2">
+        <span>Buscar:</span>
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          style="width: 200px;"
+          placeholder="..."
+          [(ngModel)]="terminoBusqueda"
+          (input)="aplicarFiltros()">
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-responsive bg-white">
+      <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 120px;" class="text-center">Folio</th>
+            <th style="width: 150px;" class="text-center">Tipo de Consumible</th>
+            <th style="width: 210px;" class="text-center">Consumible</th>
+            <th style="width: 120px;" class="text-center">Código</th>
+            <th style="width: 150px;" class="text-center">Unidad</th>
+            <th style="width: 140px;" class="text-center">Unidades solicitadas</th>
+            <th style="width: 110px;" class="text-center">No. Vale</th>
+            <th style="width: 200px;" class="text-center">Descripción</th>
+            <th style="width: 160px;" class="text-center">Área</th>
+            <th style="width: 100px;" class="text-center">No. Área</th>
+            <th style="width: 120px;" class="text-center">Fecha Registro</th>
+            <th style="width: 120px;" class="text-center">Fecha Entrega</th>
+            <th style="width: 110px;" class="text-center">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of consumiblesPaginados">
+            <td class="text-center">{{ generarFolio(item.idRegistroConsumible) }}</td>
+            <td class="text-center">{{ item.tipoConsumible }}</td>
+            <td class="text-center">{{ item.consumible }}</td>
+            <td class="text-center">{{ item.codigo }}</td>
+            <td class="text-center">{{ item.unidad || '-' }}</td>
+            <td class="text-center">
+              <span class="badge rounded-pill px-3 py-2 bg-primary text-white">
+                {{ item.unidadesSolicitadas }} {{ obtenerUnidadMostrar(item) }}
+              </span>
+            </td>
+            <td class="text-center">{{ item.numeroVale || '-' }}</td>
+            <td class="text-center">{{ item.descripcionRegistro }}</td>
+            <td class="text-center">{{ item.area }}</td>
+            <td class="text-center">{{ item.numeroArea || '-' }}</td>
+            <td class="text-center">{{ formatearFecha(item.fechaRegistro) }}</td>
+            <td class="text-center">{{ formatearFecha(item.fechaEntrega) }}</td>
+
+            <td class="align-middle">
+              <div class="d-flex justify-content-center gap-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-warning text-dark d-flex align-items-center justify-content-center shadow-sm"
+                  style="width: 32px; height: 32px;"
+                  title="Editar"
+                  (click)="abrirModalEditar(item.idRegistroConsumible)">
+                  <i class="fa fa-pencil"></i>
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger text-white d-flex align-items-center justify-content-center shadow-sm"
+                  style="width: 32px; height: 32px;"
+                  title="Eliminar"
+                  (click)="seleccionarConsumible(item)">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="consumibles.length === 0">
+            <td colspan="13" class="text-center py-4 text-muted">
+              No existen registros de consumibles.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Paginación -->
+      <div class="d-flex justify-content-between align-items-center mt-3 px-2 pb-2 text-dark">
+        <small class="text-muted">
+          Mostrando {{ rangoInicio }} al {{ rangoFin }} de {{ consumibles.length }} registros totales
+        </small>
+
+        <nav *ngIf="consumibles.length > 0">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="paginaActual === 1">
+              <a class="page-link shadow-sm" style="cursor: pointer;" (click)="cambiarPagina(paginaActual - 1)">
+                <i class="fa fa-chevron-left me-1"></i> Anterior
+              </a>
+            </li>
+
+            <li class="page-item disabled">
+              <span class="page-link fw-bold text-dark bg-light px-3">
+                Página {{ paginaActual }} de {{ totalPaginas }}
+              </span>
+            </li>
+
+            <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+              <a class="page-link shadow-sm" style="cursor: pointer;" (click)="cambiarPagina(paginaActual + 1)">
+                Siguiente <i class="fa fa-chevron-right ms-1"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Modal Eliminar -->
+    <div *ngIf="mostrarModalEliminar" class="modal-backdrop fade show"></div>
+    <div
+      class="modal fade"
+      [class.show]="mostrarModalEliminar"
+      [style.display]="mostrarModalEliminar ? 'block' : 'none'"
+      tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-warning text-dark">
+            <h5 class="modal-title">ADVERTENCIA: Confirmación de eliminación</h5>
+            <button type="button" class="btn-close" (click)="limpiarConsumibleSeleccionado()"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-3">¿Estás seguro de que deseas eliminar este registro de consumible?</p>
+            <div *ngIf="consumibleSeleccionado" class="border rounded p-3 bg-light">
+              <div class="mb-1"><strong>Folio:</strong> {{ generarFolio(consumibleSeleccionado.idRegistroConsumible) }}</div>
+              <div><strong>Consumible:</strong> {{ consumibleSeleccionado.consumible }}</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="limpiarConsumibleSeleccionado()">Cancelar</button>
+            <button type="button" class="btn btn-danger" (click)="eliminarConsumible()">
+              <i class="fa fa-trash me-2"></i> Eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Editar -->
+    <div *ngIf="mostrarModalEditar" class="modal-backdrop fade show"></div>
+    <div
+      class="modal fade"
+      [class.show]="mostrarModalEditar"
+      [style.display]="mostrarModalEditar ? 'block' : 'none'"
+      tabindex="-1">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title">Editar registro de consumible</h5>
+            <button type="button" class="btn-close btn-close-white" (click)="cerrarModalEditar()"></button>
+          </div>
+
+          <div class="modal-body">
+            <p class="mb-3">
+              <strong>Folio:</strong> {{ generarFolio(consumibleEditar?.idRegistroConsumible) }}
+            </p>
+
+            <form *ngIf="consumibleEditar">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Tipo de consumible</label>
+                  <select
+                    class="form-select"
+                    [(ngModel)]="consumibleEditar.idTipoConsumible"
+                    (change)="onTipoConsumibleChange()"
+                    name="idTipoConsumible">
+                    <option [ngValue]="null">Seleccione...</option>
+                    <option *ngFor="let tipo of tiposConsumibles" [ngValue]="tipo.idTipoConsumible">
+                      {{ tipo.tipoConsumibleDescripcion }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Consumible</label>
+                  <select
+                    class="form-select"
+                    [(ngModel)]="consumibleEditar.idConsumible"
+                    (change)="onConsumibleEditarChange()"
+                    name="idConsumible">
+                    <option [ngValue]="null">Seleccione...</option>
+                    <option *ngFor="let cons of consumiblesCatalogo" [ngValue]="cons.idConsumible">
+                      {{ cons.consumibleDescripcion }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Código</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="consumibleEditar.codigo"
+                    name="codigo">
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Unidades solicitadas</label>
+                  <input
+                    type="number"
+                    min="1"
+                    class="form-control"
+                    [(ngModel)]="consumibleEditar.unidadesSolicitadas"
+                    name="unidadesSolicitadas">
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Unidad (Modelo de impresora)</label>
+                  <select
+                    class="form-select"
+                    [(ngModel)]="consumibleEditar.unidad"
+                    name="unidad">
+                    <option value="">Seleccione un modelo...</option>
+                    <option *ngIf="consumibleEditar.unidad && !existeModeloEnLista(consumibleEditar.unidad)" [value]="consumibleEditar.unidad">
+                      {{ consumibleEditar.unidad }}
+                    </option>
+                    <option *ngFor="let mod of modelosImpresora" [value]="mod.descripcion">
+                      {{ mod.marca?.descripcion ? mod.marca.descripcion + ' - ' + mod.descripcion : mod.descripcion }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Número de vale</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="consumibleEditar.numeroVale"
+                    name="numeroVale">
+                </div>
+
+                <div class="col-md-8">
+                  <label class="form-label">Área</label>
+                  <select
+                    class="form-select"
+                    [(ngModel)]="consumibleEditar.idArea"
+                    name="idArea">
+                    <option [ngValue]="null">Seleccione...</option>
+                    <option *ngFor="let area of areas" [ngValue]="area.idArea">
+                      {{ area.descripcion }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Número de área</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="consumibleEditar.numeroArea"
+                    name="numeroArea">
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Fecha de registro</label>
+                  <input
+                    type="date"
+                    class="form-control"
+                    [(ngModel)]="consumibleEditar.fechaRegistro"
+                    name="fechaRegistro">
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Fecha de entrega</label>
+                  <input
+                    type="date"
+                    class="form-control"
+                    [(ngModel)]="consumibleEditar.fechaEntrega"
+                    name="fechaEntrega">
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Descripción del registro</label>
+                  <textarea
+                    rows="2"
+                    class="form-control"
+                    [(ngModel)]="consumibleEditar.descripcionRegistro"
+                    name="descripcionRegistro"></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="cerrarModalEditar()">Cancelar</button>
+            <button type="button" class="btn btn-primary" (click)="actualizarConsumible()">
+              <i class="fa fa-save me-2"></i> Guardar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
