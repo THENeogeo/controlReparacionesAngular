@@ -181,12 +181,12 @@
 
       <hr class="text-muted mb-4">
 
-      <!-- SECCIÓN 3: Área, número de área y fechas -->
+      <!-- SECCIÓN 3: Área, número de área y fecha de registro -->
       <div class="d-flex align-items-center mb-3">
         <span class="badge bg-primary rounded-circle p-2 fs-5 me-2" style="width: 35px; height: 35px;">3</span>
         <div>
           <h5 class="m-0 fw-bold text-dark">Información adicional</h5>
-          <small class="text-muted">Área solicitante, número de área y fechas de registro y entrega.</small>
+          <small class="text-muted">Área solicitante, número de área y fecha de registro.</small>
         </div>
       </div>
 
@@ -224,15 +224,6 @@
             class="form-control bg-light"
             formControlName="fechaRegistro"
             [ngClass]="{'is-invalid': formConsumible.get('fechaRegistro')?.invalid && formConsumible.get('fechaRegistro')?.touched}">
-        </div>
-
-        <div class="col-md-4">
-          <label class="form-label small fw-semibold">Fecha de entrega <span class="text-danger">*</span></label>
-          <input
-            type="date"
-            class="form-control bg-light"
-            formControlName="fechaEntrega"
-            [ngClass]="{'is-invalid': formConsumible.get('fechaEntrega')?.invalid && formConsumible.get('fechaEntrega')?.touched}">
         </div>
       </div>
 

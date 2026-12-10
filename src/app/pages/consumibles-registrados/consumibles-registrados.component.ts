@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { CrudService } from '../../services/crud.service';
+import { NotificacionesService } from '../../services/notificaciones.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
@@ -14,12 +15,9 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 })
 export class ConsumiblesRegistradosComponent implements OnInit {
 
-  // Catálogos
+  // Catálogos para filtros
   tiposConsumibles: any[] = [];
   consumiblesFiltroCatalogo: any[] = [];
-  consumiblesCatalogo: any[] = [];
-  modelosImpresora: any[] = [];
-  areas: any[] = [];
 
   // Filtros de la tabla
   filtroTipoConsumible: string = '';
@@ -36,15 +34,27 @@ export class ConsumiblesRegistradosComponent implements OnInit {
   consumiblesOriginales: any[] = [];
   consumibles: any[] = [];
 
-  // Modales
+  // Modal Visualizar Detalle
+  consumibleDetalle: any = null;
+  mostrarModalDetalle: boolean = false;
+
+  // Modal Eliminar
   consumibleSeleccionado: any = null;
   mostrarModalEliminar: boolean = false;
 
-  consumibleEditar: any = null;
-  mostrarModalEditar: boolean = false;
+  // Modal Confirmar Atención (Pendiente -> Atendido)
+  mostrarModalAtender: boolean = false;
+  solicitudAtender: any = null;
+  datosAtencion = {
+    fechaEntrega: '',
+    numeroVale: '',
+    observacionEntrega: ''
+  };
+  guardandoAtencion: boolean = false;
 
   constructor(
     private crudService: CrudService,
+    private notificacionesService: NotificacionesService,
     private snackBar: MatSnackBar
   ) {}
 
@@ -57,23 +67,6 @@ export class ConsumiblesRegistradosComponent implements OnInit {
     this.crudService.get('catalogos/areas/listarTiposConsumible').subscribe({
       next: (res: any) => this.tiposConsumibles = res || [],
       error: (err) => console.error('Error al obtener tipos de consumible:', err)
-    });
-
-    this.crudService.get('catalogos/modelos/listarTodosLosModelos').subscribe({
-      next: (res: any) => {
-        const todos = (res || []).filter((m: any) => m.estatus === 1);
-        const soloImpresoras = todos.filter((m: any) =>
-          (m.marca?.tipoEquipo?.descripcion || '').toLowerCase().includes('impresora')
-        );
-        this.modelosImpresora = (soloImpresoras.length > 0 ? soloImpresoras : todos)
-          .sort((a: any, b: any) => a.idModelo - b.idModelo);
-      },
-      error: (err) => console.error('Error al obtener modelos de impresora:', err)
-    });
-
-    this.crudService.get('catalogos/areas/listarAreas').subscribe({
-      next: (res: any) => this.areas = res || [],
-      error: (err) => console.error('Error al obtener áreas:', err)
     });
   }
 
@@ -149,7 +142,8 @@ export class ConsumiblesRegistradosComponent implements OnInit {
           (item.unidad || '').toLowerCase().includes(texto) ||
           (item.numeroVale || '').toLowerCase().includes(texto) ||
           (item.area || '').toLowerCase().includes(texto) ||
-          (item.numeroArea || '').toLowerCase().includes(texto);
+          (item.numeroArea || '').toLowerCase().includes(texto) ||
+          (item.estadoSolicitud || '').toLowerCase().includes(texto);
       }
 
       return cumpleTipo && cumpleConsumible && cumpleTexto;
@@ -184,6 +178,113 @@ export class ConsumiblesRegistradosComponent implements OnInit {
     return u.trim().toLowerCase() === 'pieza' ? 'Piezas' : u;
   }
 
+  // --- VISUALIZAR DETALLE (SOLO LECTURA) ---
+  abrirModalDetalle(item: any): void {
+    this.consumibleDetalle = item;
+    this.mostrarModalDetalle = true;
+    document.body.classList.add('modal-open');
+  }
+
+  cerrarModalDetalle(): void {
+    this.consumibleDetalle = null;
+    this.mostrarModalDetalle = false;
+    document.body.classList.remove('modal-open');
+  }
+
+  // --- MODAL PARA REGISTRAR COMO ATENDIDO (Aplica Fecha de Entrega) ---
+  abrirModalAtender(item: any): void {
+    if (Number(item.idEstadoSolicitud) === 1) {
+      return;
+    }
+
+    const hoy = new Date().toISOString().split('T')[0];
+    this.solicitudAtender = item;
+    this.datosAtencion = {
+      fechaEntrega: hoy,
+      numeroVale: item.numeroVale || '',
+      observacionEntrega: ''
+    };
+    this.mostrarModalAtender = true;
+    document.body.classList.add('modal-open');
+  }
+
+  cerrarModalAtender(): void {
+    this.mostrarModalAtender = false;
+    this.solicitudAtender = null;
+    this.datosAtencion = {
+      fechaEntrega: '',
+      numeroVale: '',
+      observacionEntrega: ''
+    };
+    document.body.classList.remove('modal-open');
+  }
+
+  confirmarAtencionSolicitud(): void {
+    if (!this.solicitudAtender) return;
+
+    if (!this.datosAtencion.fechaEntrega) {
+      this.snackBar.open('Selecciona la fecha de entrega.', 'Cerrar', { duration: 3000 });
+      return;
+    }
+    if (!this.datosAtencion.numeroVale || !this.datosAtencion.numeroVale.trim()) {
+      this.snackBar.open('Ingresa el número de vale.', 'Cerrar', { duration: 3000 });
+      return;
+    }
+
+    this.guardandoAtencion = true;
+    const id = this.solicitudAtender.idRegistroConsumible;
+
+    this.crudService.get(`registro-reparacion/obtenerRegistroConsumibleParaEditar/${id}`).subscribe({
+      next: (datos: any) => {
+        let descripcionFinal = datos.descripcionRegistro || '';
+        const nota = this.datosAtencion.observacionEntrega.trim();
+        if (nota) {
+          descripcionFinal = descripcionFinal
+            ? `${descripcionFinal} | Atención: ${nota}`
+            : `Atención: ${nota}`;
+        }
+
+        const payload = {
+          ...datos,
+          numeroVale: this.datosAtencion.numeroVale.trim(),
+          fechaEntrega: this.datosAtencion.fechaEntrega,
+          descripcionRegistro: descripcionFinal,
+          idEstadoSolicitud: 1
+        };
+
+        this.crudService.put(`registro-reparacion/editarRegistroConsumible/${id}`, payload).subscribe({
+          next: () => {
+            this.guardandoAtencion = false;
+            this.cerrarModalAtender();
+            this.listarConsumibles();
+            this.notificacionesService.actualizarNotificaciones(false);
+            this.snackBar.open('¡Solicitud marcada como Atendida!', 'Cerrar', { duration: 3000 });
+          },
+          error: (err) => {
+            this.guardandoAtencion = false;
+            if (err.status === 200) {
+              this.cerrarModalAtender();
+              this.listarConsumibles();
+              this.notificacionesService.actualizarNotificaciones(false);
+              this.snackBar.open('¡Solicitud marcada como Atendida!', 'Cerrar', { duration: 3000 });
+            } else {
+              console.error('Error al marcar como atendido:', err);
+              const msg = typeof err.error === 'string' && err.error
+                ? err.error
+                : 'No se pudo actualizar el estado de la solicitud.';
+              this.snackBar.open(msg, 'Cerrar', { duration: 3500 });
+            }
+          }
+        });
+      },
+      error: (err) => {
+        this.guardandoAtencion = false;
+        console.error('Error al consultar solicitud:', err);
+        this.snackBar.open('Error al consultar los datos de la solicitud.', 'Cerrar', { duration: 3000 });
+      }
+    });
+  }
+
   // --- ELIMINAR ---
   seleccionarConsumible(consumible: any): void {
     this.consumibleSeleccionado = consumible;
@@ -206,12 +307,14 @@ export class ConsumiblesRegistradosComponent implements OnInit {
       next: () => {
         this.limpiarConsumibleSeleccionado();
         this.listarConsumibles();
+        this.notificacionesService.actualizarNotificaciones(false);
         this.snackBar.open('¡Registro eliminado correctamente!', 'Cerrar', { duration: 3000 });
       },
       error: (error) => {
         if (error.status === 200) {
           this.limpiarConsumibleSeleccionado();
           this.listarConsumibles();
+          this.notificacionesService.actualizarNotificaciones(false);
           this.snackBar.open('¡Registro eliminado correctamente!', 'Cerrar', { duration: 3000 });
         } else {
           console.error('Error al eliminar:', error);
@@ -219,117 +322,6 @@ export class ConsumiblesRegistradosComponent implements OnInit {
         }
       }
     });
-  }
-
-  // --- EDITAR ---
-  onTipoConsumibleChange(): void {
-    this.consumibleEditar.idConsumible = null;
-    this.consumiblesCatalogo = [];
-
-    if (!this.consumibleEditar.idTipoConsumible) return;
-
-    this.crudService
-      .get(`catalogos/consumibles/listarConsumiblesPorTipoConsumible/${this.consumibleEditar.idTipoConsumible}`)
-      .subscribe({
-        next: (res: any) => this.consumiblesCatalogo = res || [],
-        error: () => this.consumiblesCatalogo = []
-      });
-  }
-
-  onConsumibleEditarChange(): void {
-    const seleccionado = this.consumiblesCatalogo.find(
-      (c: any) => Number(c.idConsumible) === Number(this.consumibleEditar.idConsumible)
-    );
-    if (seleccionado) {
-      this.consumibleEditar.codigo = seleccionado.consumibleCodigo || this.consumibleEditar.codigo;
-    }
-  }
-
-  existeModeloEnLista(valor: string): boolean {
-    if (!valor) return true;
-    return this.modelosImpresora.some((m: any) => m.descripcion === valor);
-  }
-
-  abrirModalEditar(id: number): void {
-    document.body.classList.add('modal-open');
-    this.crudService.get(`registro-reparacion/obtenerRegistroConsumibleParaEditar/${id}`).subscribe({
-      next: (response: any) => {
-        const datos = {
-          ...response,
-          idTipoConsumible: response.idTipoConsumible != null ? Number(response.idTipoConsumible) : null,
-          idConsumible: response.idConsumible != null ? Number(response.idConsumible) : null,
-          unidadesSolicitadas: response.unidadesSolicitadas != null ? Number(response.unidadesSolicitadas) : 1,
-          unidad: response.unidad || '',
-          codigo: response.codigo || '',
-          numeroVale: response.numeroVale || '',
-          idArea: response.idArea != null ? Number(response.idArea) : null,
-          numeroArea: response.numeroArea || '',
-          fechaEntrega: response.fechaEntrega || response.fechaRegistro
-        };
-
-        if (datos.idTipoConsumible) {
-          this.crudService
-            .get(`catalogos/consumibles/listarConsumiblesPorTipoConsumible/${datos.idTipoConsumible}`)
-            .subscribe((resCons: any) => {
-              this.consumiblesCatalogo = resCons || [];
-              this.consumibleEditar = datos;
-              this.mostrarModalEditar = true;
-            });
-        } else {
-          this.consumiblesCatalogo = [];
-          this.consumibleEditar = datos;
-          this.mostrarModalEditar = true;
-        }
-      },
-      error: (error) => console.error('Error al obtener el registro para editar:', error)
-    });
-  }
-
-  actualizarConsumible(): void {
-    if (!this.consumibleEditar) return;
-
-    const id = this.consumibleEditar.idRegistroConsumible;
-    const payload = {
-      idRegistroConsumible: id,
-      idTipoConsumible: this.consumibleEditar.idTipoConsumible ? Number(this.consumibleEditar.idTipoConsumible) : null,
-      idConsumible: this.consumibleEditar.idConsumible ? Number(this.consumibleEditar.idConsumible) : null,
-      unidadesSolicitadas: this.consumibleEditar.unidadesSolicitadas ? Number(this.consumibleEditar.unidadesSolicitadas) : 1,
-      unidad: this.consumibleEditar.unidad,
-      codigo: this.consumibleEditar.codigo,
-      numeroVale: this.consumibleEditar.numeroVale,
-      descripcionRegistro: this.consumibleEditar.descripcionRegistro,
-      idArea: this.consumibleEditar.idArea ? Number(this.consumibleEditar.idArea) : null,
-      numeroArea: this.consumibleEditar.numeroArea,
-      fechaRegistro: this.consumibleEditar.fechaRegistro,
-      fechaEntrega: this.consumibleEditar.fechaEntrega
-    };
-
-    this.crudService.put(`registro-reparacion/editarRegistroConsumible/${id}`, payload).subscribe({
-      next: () => {
-        this.cerrarModalEditar();
-        this.listarConsumibles();
-        this.snackBar.open('¡Registro actualizado correctamente!', 'Cerrar', { duration: 3000 });
-      },
-      error: (error) => {
-        if (error.status === 200) {
-          this.cerrarModalEditar();
-          this.listarConsumibles();
-          this.snackBar.open('¡Registro actualizado correctamente!', 'Cerrar', { duration: 3000 });
-        } else {
-          console.error('Error al actualizar:', error);
-          const mensaje = typeof error.error === 'string' && error.error
-            ? error.error
-            : 'Ocurrió un error al intentar actualizar el registro.';
-          this.snackBar.open(mensaje, 'Cerrar', { duration: 3500 });
-        }
-      }
-    });
-  }
-
-  cerrarModalEditar(): void {
-    this.consumibleEditar = null;
-    this.mostrarModalEditar = false;
-    document.body.classList.remove('modal-open');
   }
 
   // --- PAGINACIÓN ---

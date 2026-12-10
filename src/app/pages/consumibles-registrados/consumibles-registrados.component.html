@@ -35,7 +35,7 @@
         <p class="mb-0 text-dark">
           <i class="fa fa-search me-1"></i>
           <strong>Criterios de búsqueda:</strong>
-          Folio, Tipo de consumible, Consumible, Código, Unidad, No. Vale, Área, No. Área
+          Folio, Tipo de consumible, Consumible, Código, Unidad, No. Vale, Área, No. Área, Estado
         </p>
       </div>
     </div>
@@ -147,6 +147,7 @@
             <th style="width: 100px;" class="text-center">No. Área</th>
             <th style="width: 120px;" class="text-center">Fecha Registro</th>
             <th style="width: 120px;" class="text-center">Fecha Entrega</th>
+            <th style="width: 130px;" class="text-center">Estado</th>
             <th style="width: 110px;" class="text-center">Acciones</th>
           </tr>
         </thead>
@@ -169,16 +170,28 @@
             <td class="text-center">{{ item.numeroArea || '-' }}</td>
             <td class="text-center">{{ formatearFecha(item.fechaRegistro) }}</td>
             <td class="text-center">{{ formatearFecha(item.fechaEntrega) }}</td>
+            <td class="text-center">
+              <span
+                class="badge rounded-pill px-3 py-2 user-select-none text-white"
+                [style.cursor]="item.idEstadoSolicitud === 1 ? 'default' : 'pointer'"
+                [ngClass]="item.idEstadoSolicitud === 1 ? 'bg-success' : ''"
+                [ngStyle]="item.idEstadoSolicitud !== 1 ? {'background-color': '#d97706'} : {}"
+                (click)="item.idEstadoSolicitud !== 1 && abrirModalAtender(item)"
+                [title]="item.idEstadoSolicitud === 1 ? 'Solicitud atendida (no modificable)' : 'Clic para marcar como Atendido'">
+                <i class="fa me-1" [ngClass]="item.idEstadoSolicitud === 1 ? 'fa-check-circle' : 'fa-clock'"></i>
+                {{ item.estadoSolicitud || (item.idEstadoSolicitud === 1 ? 'Atendido' : 'Pendiente') }}
+              </span>
+            </td>
 
             <td class="align-middle">
               <div class="d-flex justify-content-center gap-2">
                 <button
                   type="button"
-                  class="btn btn-sm btn-warning text-dark d-flex align-items-center justify-content-center shadow-sm"
+                  class="btn btn-sm btn-primary text-white d-flex align-items-center justify-content-center shadow-sm"
                   style="width: 32px; height: 32px;"
-                  title="Editar"
-                  (click)="abrirModalEditar(item.idRegistroConsumible)">
-                  <i class="fa fa-pencil"></i>
+                  title="Visualizar"
+                  (click)="abrirModalDetalle(item)">
+                  <i class="fa fa-eye"></i>
                 </button>
 
                 <button
@@ -194,7 +207,7 @@
           </tr>
 
           <tr *ngIf="consumibles.length === 0">
-            <td colspan="13" class="text-center py-4 text-muted">
+            <td colspan="14" class="text-center py-4 text-muted">
               No existen registros de consumibles.
             </td>
           </tr>
@@ -231,6 +244,196 @@
       </div>
     </div>
 
+    <!-- Modal Visualizar Detalle (Solo Lectura) -->
+    <div *ngIf="mostrarModalDetalle" class="modal-backdrop fade show"></div>
+    <div
+      class="modal fade"
+      [class.show]="mostrarModalDetalle"
+      [style.display]="mostrarModalDetalle ? 'block' : 'none'"
+      tabindex="-1">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title fw-bold">
+              <i class="fa fa-eye me-2"></i> Detalle del registro de consumible
+            </h5>
+            <button type="button" class="btn-close btn-close-white" (click)="cerrarModalDetalle()"></button>
+          </div>
+
+          <div class="modal-body px-4 py-3" *ngIf="consumibleDetalle">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="fw-bold fs-6">
+                Folio: {{ generarFolio(consumibleDetalle.idRegistroConsumible) }}
+              </span>
+              <span
+                class="badge rounded-pill px-3 py-2 text-white"
+                [ngClass]="consumibleDetalle.idEstadoSolicitud === 1 ? 'bg-success' : ''"
+                [ngStyle]="consumibleDetalle.idEstadoSolicitud !== 1 ? {'background-color': '#d97706'} : {}">
+                <i class="fa me-1" [ngClass]="consumibleDetalle.idEstadoSolicitud === 1 ? 'fa-check-circle' : 'fa-clock'"></i>
+                {{ consumibleDetalle.estadoSolicitud || (consumibleDetalle.idEstadoSolicitud === 1 ? 'Atendido' : 'Pendiente') }}
+              </span>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Tipo de consumible</label>
+                <input type="text" class="form-control" [value]="consumibleDetalle.tipoConsumible || '-'" readonly>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Consumible</label>
+                <input type="text" class="form-control" [value]="consumibleDetalle.consumible || '-'" readonly>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Código</label>
+                <input type="text" class="form-control" [value]="consumibleDetalle.codigo || '-'" readonly>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Unidades solicitadas</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [value]="consumibleDetalle.unidadesSolicitadas + ' ' + obtenerUnidadMostrar(consumibleDetalle)"
+                  readonly>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Unidad (Modelo de impresora)</label>
+                <input type="text" class="form-control" [value]="consumibleDetalle.unidad || '-'" readonly>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Número de vale</label>
+                <input type="text" class="form-control" [value]="consumibleDetalle.numeroVale || '-'" readonly>
+              </div>
+
+              <div class="col-md-8">
+                <label class="form-label small fw-bold">Área</label>
+                <input type="text" class="form-control" [value]="consumibleDetalle.area || '-'" readonly>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Número de área</label>
+                <input type="text" class="form-control" [value]="consumibleDetalle.numeroArea || '-'" readonly>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Fecha de registro</label>
+                <input type="text" class="form-control" [value]="formatearFecha(consumibleDetalle.fechaRegistro)" readonly>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Fecha de entrega</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [value]="consumibleDetalle.idEstadoSolicitud === 1 ? formatearFecha(consumibleDetalle.fechaEntrega) : 'Pendiente de entrega'"
+                  readonly>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Descripción del registro</label>
+                <textarea rows="2" class="form-control" [value]="consumibleDetalle.descripcionRegistro || '-'" readonly></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="cerrarModalDetalle()">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Confirmar Atención (Pendiente -> Atendido) -->
+    <div *ngIf="mostrarModalAtender" class="modal-backdrop fade show"></div>
+    <div
+      class="modal fade"
+      [class.show]="mostrarModalAtender"
+      [style.display]="mostrarModalAtender ? 'block' : 'none'"
+      tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title fw-bold">
+              <i class="fa fa-check-circle me-2"></i> Registrar solicitud como Atendida
+            </h5>
+            <button type="button" class="btn-close btn-close-white" (click)="cerrarModalAtender()"></button>
+          </div>
+
+          <div class="modal-body px-4 py-3" *ngIf="solicitudAtender">
+            <!-- Resumen de la solicitud -->
+            <div class="border rounded p-3 bg-light mb-3 small">
+              <div class="d-flex justify-content-between mb-1">
+                <span><strong>Folio:</strong> {{ generarFolio(solicitudAtender.idRegistroConsumible) }}</span>
+                <span><strong>Registro:</strong> {{ formatearFecha(solicitudAtender.fechaRegistro) }}</span>
+              </div>
+              <div class="mb-1"><strong>Consumible:</strong> {{ solicitudAtender.consumible }} ({{ solicitudAtender.codigo }})</div>
+              <div class="mb-1">
+                <strong>Cantidad:</strong> {{ solicitudAtender.unidadesSolicitadas }} {{ obtenerUnidadMostrar(solicitudAtender) }}
+                <span class="ms-2"><strong>Unidad:</strong> {{ solicitudAtender.unidad || '-' }}</span>
+              </div>
+              <div>
+                <strong>Área solicitante:</strong> {{ solicitudAtender.area }}
+                <span *ngIf="solicitudAtender.numeroArea">(No. {{ solicitudAtender.numeroArea }})</span>
+              </div>
+            </div>
+
+            <!-- Datos pertinentes de entrega -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Fecha de entrega <span class="text-danger">*</span></label>
+                <input
+                  type="date"
+                  class="form-control"
+                  [(ngModel)]="datosAtencion.fechaEntrega"
+                  name="fechaEntregaAtencion">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Número de vale <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  maxlength="30"
+                  [(ngModel)]="datosAtencion.numeroVale"
+                  name="numeroValeAtencion">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Observación de entrega (opcional)</label>
+                <textarea
+                  rows="2"
+                  class="form-control"
+                  maxlength="120"
+                  placeholder="Ej. Entregado conforme con vale firmado..."
+                  [(ngModel)]="datosAtencion.observacionEntrega"
+                  name="observacionEntregaAtencion"></textarea>
+              </div>
+            </div>
+
+            <div class="alert alert-warning py-2 px-3 mb-0 small d-flex align-items-center">
+              <i class="fa fa-lock me-2"></i>
+              <span>Una vez marcada como <strong>Atendida</strong>, el estado quedará bloqueado y no podrá volver a Pendiente.</span>
+            </div>
+          </div>
+
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary px-4" (click)="cerrarModalAtender()" [disabled]="guardandoAtencion">
+              Cancelar
+            </button>
+            <button type="button" class="btn btn-success px-4 fw-semibold" (click)="confirmarAtencionSolicitud()" [disabled]="guardandoAtencion">
+              <i class="fa fa-check me-1"></i> {{ guardandoAtencion ? 'Guardando...' : 'Confirmar atención' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal Eliminar -->
     <div *ngIf="mostrarModalEliminar" class="modal-backdrop fade show"></div>
     <div
@@ -255,161 +458,6 @@
             <button type="button" class="btn btn-secondary" (click)="limpiarConsumibleSeleccionado()">Cancelar</button>
             <button type="button" class="btn btn-danger" (click)="eliminarConsumible()">
               <i class="fa fa-trash me-2"></i> Eliminar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal Editar -->
-    <div *ngIf="mostrarModalEditar" class="modal-backdrop fade show"></div>
-    <div
-      class="modal fade"
-      [class.show]="mostrarModalEditar"
-      [style.display]="mostrarModalEditar ? 'block' : 'none'"
-      tabindex="-1">
-      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title">Editar registro de consumible</h5>
-            <button type="button" class="btn-close btn-close-white" (click)="cerrarModalEditar()"></button>
-          </div>
-
-          <div class="modal-body">
-            <p class="mb-3">
-              <strong>Folio:</strong> {{ generarFolio(consumibleEditar?.idRegistroConsumible) }}
-            </p>
-
-            <form *ngIf="consumibleEditar">
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label">Tipo de consumible</label>
-                  <select
-                    class="form-select"
-                    [(ngModel)]="consumibleEditar.idTipoConsumible"
-                    (change)="onTipoConsumibleChange()"
-                    name="idTipoConsumible">
-                    <option [ngValue]="null">Seleccione...</option>
-                    <option *ngFor="let tipo of tiposConsumibles" [ngValue]="tipo.idTipoConsumible">
-                      {{ tipo.tipoConsumibleDescripcion }}
-                    </option>
-                  </select>
-                </div>
-
-                <div class="col-md-6">
-                  <label class="form-label">Consumible</label>
-                  <select
-                    class="form-select"
-                    [(ngModel)]="consumibleEditar.idConsumible"
-                    (change)="onConsumibleEditarChange()"
-                    name="idConsumible">
-                    <option [ngValue]="null">Seleccione...</option>
-                    <option *ngFor="let cons of consumiblesCatalogo" [ngValue]="cons.idConsumible">
-                      {{ cons.consumibleDescripcion }}
-                    </option>
-                  </select>
-                </div>
-
-                <div class="col-md-4">
-                  <label class="form-label">Código</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    [(ngModel)]="consumibleEditar.codigo"
-                    name="codigo">
-                </div>
-
-                <div class="col-md-4">
-                  <label class="form-label">Unidades solicitadas</label>
-                  <input
-                    type="number"
-                    min="1"
-                    class="form-control"
-                    [(ngModel)]="consumibleEditar.unidadesSolicitadas"
-                    name="unidadesSolicitadas">
-                </div>
-
-                <div class="col-md-4">
-                  <label class="form-label">Unidad (Modelo de impresora)</label>
-                  <select
-                    class="form-select"
-                    [(ngModel)]="consumibleEditar.unidad"
-                    name="unidad">
-                    <option value="">Seleccione un modelo...</option>
-                    <option *ngIf="consumibleEditar.unidad && !existeModeloEnLista(consumibleEditar.unidad)" [value]="consumibleEditar.unidad">
-                      {{ consumibleEditar.unidad }}
-                    </option>
-                    <option *ngFor="let mod of modelosImpresora" [value]="mod.descripcion">
-                      {{ mod.marca?.descripcion ? mod.marca.descripcion + ' - ' + mod.descripcion : mod.descripcion }}
-                    </option>
-                  </select>
-                </div>
-
-                <div class="col-md-4">
-                  <label class="form-label">Número de vale</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    [(ngModel)]="consumibleEditar.numeroVale"
-                    name="numeroVale">
-                </div>
-
-                <div class="col-md-8">
-                  <label class="form-label">Área</label>
-                  <select
-                    class="form-select"
-                    [(ngModel)]="consumibleEditar.idArea"
-                    name="idArea">
-                    <option [ngValue]="null">Seleccione...</option>
-                    <option *ngFor="let area of areas" [ngValue]="area.idArea">
-                      {{ area.descripcion }}
-                    </option>
-                  </select>
-                </div>
-
-                <div class="col-md-4">
-                  <label class="form-label">Número de área</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    [(ngModel)]="consumibleEditar.numeroArea"
-                    name="numeroArea">
-                </div>
-
-                <div class="col-md-4">
-                  <label class="form-label">Fecha de registro</label>
-                  <input
-                    type="date"
-                    class="form-control"
-                    [(ngModel)]="consumibleEditar.fechaRegistro"
-                    name="fechaRegistro">
-                </div>
-
-                <div class="col-md-4">
-                  <label class="form-label">Fecha de entrega</label>
-                  <input
-                    type="date"
-                    class="form-control"
-                    [(ngModel)]="consumibleEditar.fechaEntrega"
-                    name="fechaEntrega">
-                </div>
-
-                <div class="col-12">
-                  <label class="form-label">Descripción del registro</label>
-                  <textarea
-                    rows="2"
-                    class="form-control"
-                    [(ngModel)]="consumibleEditar.descripcionRegistro"
-                    name="descripcionRegistro"></textarea>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="cerrarModalEditar()">Cancelar</button>
-            <button type="button" class="btn btn-primary" (click)="actualizarConsumible()">
-              <i class="fa fa-save me-2"></i> Guardar
             </button>
           </div>
         </div>

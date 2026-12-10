@@ -213,3 +213,32 @@ body.modal-open {
   overflow: hidden !important;
   padding-right: 17px !important;
 }
+
+/* Contraste legible para elementos warning en tema claro y oscuro */
+.btn-warning,
+.btn-warning.text-dark {
+  background-color: #d97706 !important;
+  border-color: #b45309 !important;
+  color: #ffffff !important;
+
+  &:hover,
+  &:focus {
+    background-color: #b45309 !important;
+    border-color: #92400e !important;
+    color: #ffffff !important;
+  }
+
+  i {
+    color: #ffffff !important;
+  }
+}
+
+.badge.bg-warning,
+.badge.bg-warning.text-dark {
+  background-color: #d97706 !important;
+  color: #ffffff !important;
+
+  i {
+    color: #ffffff !important;
+  }
+}

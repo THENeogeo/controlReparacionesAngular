@@ -1,33 +1,42 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterOutlet, Router } from '@angular/router'; // <-- El ingrediente clave para los Layouts
-import { MatButtonModule } from '@angular/material/button'; // Para el botón de "Cerrar Sesión"
+import { RouterOutlet, Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { Subscription } from 'rxjs';
+import { NotificacionesService, NotificacionConsumible } from '../../../services/notificaciones.service';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
   imports: [
-    CommonModule, 
-    RouterOutlet, 
+    CommonModule,
+    RouterOutlet,
     MatButtonModule
   ],
   templateUrl: './admin.component.html',
-  styleUrl: './admin.component.scss' 
+  styleUrl: './admin.component.scss'
 })
-export class AdminComponent implements OnInit {
+export class AdminComponent implements OnInit, OnDestroy {
 
-  menuAdminAbierto: boolean = false; // Controla si el menú lateral está abierto o cerrado
+  menuAdminAbierto: boolean = false;
   menuSolicitudesAbierto: boolean = false;
   menuReportesAbierto: boolean = false;
   menuConsumiblesAbierto: boolean = false;
-  isDarkMode: boolean = false; // Controla el estado del Modo Oscuro
+  isDarkMode: boolean = false;
 
   // Variables para el encabezado superior
-  nombreUsuario: string = 'Usuario'; 
+  nombreUsuario: string = 'Usuario';
   menuPerfilAbierto: boolean = false;
-  mostrarModalLogout: boolean = false; // Control del modal de cerrar sesión
+  mostrarModalLogout: boolean = false;
+
+  // Variables para notificaciones
+  menuNotificacionesAbierto: boolean = false;
+  notificaciones: NotificacionConsumible[] = [];
+  noLeidasCount: number = 0;
 
   private router = inject(Router);
+  private notificacionesService = inject(NotificacionesService);
+  private notifSubs = new Subscription();
 
   ngOnInit(): void {
     const usuarioGuardado = localStorage.getItem('usuarioSistema');
@@ -40,6 +49,50 @@ export class AdminComponent implements OnInit {
       this.isDarkMode = true;
       document.body.classList.add('dark-mode');
     }
+
+    this.notifSubs.add(
+      this.notificacionesService.notificaciones$.subscribe(lista => {
+        this.notificaciones = lista;
+      })
+    );
+
+    this.notifSubs.add(
+      this.notificacionesService.noLeidas$.subscribe(total => {
+        this.noLeidasCount = total;
+      })
+    );
+
+    this.notificacionesService.iniciarMonitoreo();
+  }
+
+  ngOnDestroy(): void {
+    this.notifSubs.unsubscribe();
+    this.notificacionesService.detenerMonitoreo();
+  }
+
+  // ==========================================
+  // Control de Notificaciones
+  // ==========================================
+  toggleNotificaciones(): void {
+    this.menuNotificacionesAbierto = !this.menuNotificacionesAbierto;
+    if (this.menuNotificacionesAbierto) {
+      this.menuPerfilAbierto = false;
+    }
+  }
+
+  seleccionarNotificacion(notif: NotificacionConsumible): void {
+    this.notificacionesService.marcarComoLeida(notif.idRegistroConsumible);
+    this.menuNotificacionesAbierto = false;
+    this.router.navigate(['/consumibles']);
+  }
+
+  marcarTodasNotificacionesLeidas(): void {
+    this.notificacionesService.marcarTodasComoLeidas();
+  }
+
+  irAListadoConsumibles(): void {
+    this.menuNotificacionesAbierto = false;
+    this.router.navigate(['/consumibles']);
   }
 
   // ==========================================
@@ -47,7 +100,8 @@ export class AdminComponent implements OnInit {
   // ==========================================
   abrirModalLogout(): void {
     this.mostrarModalLogout = true;
-    this.menuPerfilAbierto = false; // Cierra el menú desplegable al abrir el modal
+    this.menuPerfilAbierto = false;
+    this.menuNotificacionesAbierto = false;
   }
 
   cerrarModalLogout(): void {
@@ -55,20 +109,18 @@ export class AdminComponent implements OnInit {
   }
 
   cerrarSesion(): void {
-    console.log('Cerrando sesión...');
     localStorage.removeItem('usuarioSistema');
-    // localStorage.removeItem('token');
-
     this.mostrarModalLogout = false;
+    this.notificacionesService.detenerMonitoreo();
     this.router.navigate(['/login']);
   }
 
   // ==========================================
   // Método para el Modo Oscuro
   // ==========================================
-  toggleDarkMode(event: any) {
+  toggleDarkMode(event: any): void {
     this.isDarkMode = event.target.checked;
-    
+
     if (this.isDarkMode) {
       document.body.classList.add('dark-mode');
       localStorage.setItem('theme', 'dark');

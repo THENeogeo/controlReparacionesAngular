@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CrudService } from '../../services/crud.service';
+import { NotificacionesService } from '../../services/notificaciones.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
@@ -30,6 +31,7 @@ export class RegistrarConsumibleComponent implements OnInit {
 
   private fb = inject(FormBuilder);
   private crudService = inject(CrudService);
+  private notificacionesService = inject(NotificacionesService);
   private snackBar = inject(MatSnackBar);
   private router = inject(Router);
 
@@ -52,8 +54,7 @@ export class RegistrarConsumibleComponent implements OnInit {
       descripcionRegistro: ['', Validators.required],
       idArea: ['', Validators.required],
       numeroArea: ['', Validators.required],
-      fechaRegistro: [hoy, Validators.required],
-      fechaEntrega: [hoy, Validators.required]
+      fechaRegistro: [hoy, Validators.required]
     });
   }
 
@@ -187,8 +188,7 @@ export class RegistrarConsumibleComponent implements OnInit {
       numeroVale: '',
       idArea: '',
       numeroArea: '',
-      fechaRegistro: hoy,
-      fechaEntrega: hoy
+      fechaRegistro: hoy
     });
 
     this.formConsumible.get('idConsumible')?.disable();
@@ -223,12 +223,14 @@ export class RegistrarConsumibleComponent implements OnInit {
       area: form.idArea ? { idArea: Number(form.idArea) } : null,
       numeroArea: form.numeroArea,
       fechaRegistro: form.fechaRegistro,
-      fechaEntrega: form.fechaEntrega
+      fechaEntrega: null,
+      estadoSolicitud: { idEstadoSolicitud: 2 }
     };
 
     this.crudService.post('registro-reparacion/guardarRegistroConsumible', payload).subscribe({
       next: () => {
-        this.snackBar.open('Registro de consumible guardado correctamente.', 'Cerrar', { duration: 3000 });
+        this.notificacionesService.actualizarNotificaciones(false);
+        this.snackBar.open('Solicitud registrada en estado Pendiente.', 'Cerrar', { duration: 3000 });
         this.router.navigate(['/consumibles']);
       },
       error: (err) => {

@@ -9,9 +9,97 @@
       <h4 class="m-0 fw-bold">Control de Reparaciones</h4>
     </div>
 
-    <!-- Contenedor derecho: Modo oscuro y Perfil de usuario -->
+    <!-- Contenedor derecho: Notificaciones, Modo oscuro y Perfil de usuario -->
     <div class="d-flex align-items-center gap-3 position-relative">
-      
+
+      <!-- Campanita de notificaciones -->
+      <div class="position-relative">
+        <button
+          type="button"
+          class="btn text-white position-relative d-flex align-items-center justify-content-center border-0 shadow-none rounded-circle"
+          style="width: 38px; height: 38px; background-color: rgba(255, 255, 255, 0.15);"
+          title="Notificaciones de solicitudes de consumibles"
+          (click)="toggleNotificaciones()">
+          <i class="fas fa-bell fs-5"></i>
+          <span
+            *ngIf="noLeidasCount > 0"
+            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            style="font-size: 0.7rem;">
+            {{ noLeidasCount > 99 ? '99+' : noLeidasCount }}
+          </span>
+        </button>
+
+        <!-- Panel desplegable de notificaciones -->
+        <div
+          class="dropdown-menu dropdown-menu-end shadow-lg mt-2 p-0 border-0"
+          [class.show]="menuNotificacionesAbierto"
+          [style.display]="menuNotificacionesAbierto ? 'block' : 'none'"
+          style="position: absolute; right: 0; top: 100%; width: 350px; z-index: 1050; border-radius: 10px; overflow: hidden;">
+
+          <!-- Encabezado del panel -->
+          <div class="px-3 py-2 bg-primary text-white d-flex justify-content-between align-items-center">
+            <span class="fw-bold small">
+              <i class="fas fa-bell me-1"></i> Solicitudes pendientes ({{ notificaciones.length }})
+            </span>
+            <button
+              *ngIf="noLeidasCount > 0"
+              type="button"
+              class="btn btn-link btn-sm text-white text-decoration-none p-0"
+              style="font-size: 0.75rem;"
+              (click)="marcarTodasNotificacionesLeidas()">
+              Marcar leídas
+            </button>
+          </div>
+
+          <!-- Lista de notificaciones -->
+          <div style="max-height: 330px; overflow-y: auto;">
+            <div *ngIf="notificaciones.length === 0" class="px-3 py-4 text-center text-muted small">
+              <i class="fas fa-check-circle text-success fs-4 d-block mb-2"></i>
+              No hay solicitudes pendientes por atender.
+            </div>
+
+            <button
+              *ngFor="let notif of notificaciones"
+              type="button"
+              class="dropdown-item px-3 py-2 border-bottom text-wrap"
+              [style.background-color]="!notif.leida ? 'rgba(106, 149, 233, 0.14)' : 'transparent'"
+              (click)="seleccionarNotificacion(notif)">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-bold small text-primary">
+                  <span *ngIf="!notif.leida" class="badge bg-primary rounded-circle p-1 me-1" style="width: 8px; height: 8px; display: inline-block;"></span>
+                  {{ notif.folio }}
+                </span>
+                <span class="badge rounded-pill text-white" style="background-color: #d97706; font-size: 0.68rem;">
+                  Pendiente
+                </span>
+              </div>
+
+              <div class="small fw-semibold mb-1">
+                {{ notif.consumible }} ({{ notif.unidadesSolicitadas }} {{ notif.unidadMedida }})
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.74rem;">
+                <span>
+                  <i class="fas fa-building me-1"></i>
+                  {{ notif.area }}<ng-container *ngIf="notif.numeroArea"> ({{ notif.numeroArea }})</ng-container>
+                </span>
+                <span>{{ notif.fechaRegistro }}</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Pie del panel -->
+          <div class="bg-light text-center py-2 border-top">
+            <button
+              type="button"
+              class="btn btn-link btn-sm text-primary fw-semibold text-decoration-none p-0"
+              (click)="irAListadoConsumibles()">
+              Ver todas las solicitudes <i class="fas fa-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Botón (Toggle) para el Modo Oscuro -->
       <label class="theme-switch" title="Activar modo oscuro">
         <input type="checkbox" id="darkModeToggle" [checked]="isDarkMode" (change)="toggleDarkMode($event)">
@@ -25,7 +113,7 @@
       <button 
         class="btn btn-primary text-white d-flex align-items-center gap-2 border-0 shadow-none px-3 py-1 rounded-pill" 
         style="background-color: rgba(255, 255, 255, 0.15);"
-        (click)="menuPerfilAbierto = !menuPerfilAbierto">
+        (click)="menuPerfilAbierto = !menuPerfilAbierto; menuNotificacionesAbierto = false">
         
         <div class="d-flex justify-content-center align-items-center bg-white rounded-circle shadow-sm overflow-hidden" style="width: 32px; height: 32px;">
           <img src="assets/avatar.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
@@ -41,7 +129,6 @@
         style="position: absolute; right: 0; top: 100%; min-width: 200px; z-index: 1050;">
         
         <div class="py-1">
-          <!-- Modificado para abrir el modal en lugar de cerrar sesión directamente -->
           <button class="dropdown-item py-2 text-danger fw-semibold d-flex align-items-center justify-content-center gap-2" (click)="abrirModalLogout()">
             <i class="fa fa-sign-out-alt fs-5"></i> Cerrar Sesión
           </button>
@@ -50,12 +137,12 @@
 
     </div>
     
-    <!-- Fondo invisible para cerrar el menú al hacer clic fuera de él -->
+    <!-- Fondo invisible para cerrar menús desplegables al hacer clic fuera -->
     <div 
-      *ngIf="menuPerfilAbierto" 
+      *ngIf="menuPerfilAbierto || menuNotificacionesAbierto" 
       class="position-fixed top-0 start-0 w-100 h-100" 
       style="z-index: 1040;" 
-      (click)="menuPerfilAbierto = false">
+      (click)="menuPerfilAbierto = false; menuNotificacionesAbierto = false">
     </div>
 
   </header>
