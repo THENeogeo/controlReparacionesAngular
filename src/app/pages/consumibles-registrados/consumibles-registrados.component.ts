@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { forkJoin, of, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { CrudService } from '../../services/crud.service';
 import { NotificacionesService } from '../../services/notificaciones.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -30,21 +32,24 @@ export class ConsumiblesRegistradosComponent implements OnInit {
   paginaActual: number = 1;
   tamanioPagina: number = 10;
 
-  // Datos de tabla
+  // Datos de tabla (consumiblesOriginales guarda todos los ítems; consumibles guarda 1 registro por solicitud)
   consumiblesOriginales: any[] = [];
   consumibles: any[] = [];
 
   // Modal Visualizar Detalle
   consumibleDetalle: any = null;
+  itemsMismaSolicitudDetalle: any[] = [];
   mostrarModalDetalle: boolean = false;
 
   // Modal Eliminar
   consumibleSeleccionado: any = null;
+  itemsMismaSolicitudEliminar: any[] = [];
   mostrarModalEliminar: boolean = false;
 
   // Modal Confirmar Atención (Pendiente -> Atendido)
   mostrarModalAtender: boolean = false;
   solicitudAtender: any = null;
+  itemsMismaSolicitudAtender: any[] = [];
   datosAtencion = {
     fechaEntrega: '',
     numeroVale: '',
@@ -74,7 +79,9 @@ export class ConsumiblesRegistradosComponent implements OnInit {
     this.crudService.get('registro-reparacion/listarRegistrosDeConsumibleDTO').subscribe({
       next: (response: any) => {
         const data = response || [];
-        this.consumiblesOriginales = data.sort((a: any, b: any) => a.idRegistroConsumible - b.idRegistroConsumible);
+        this.consumiblesOriginales = data.sort(
+          (a: any, b: any) => this.obtenerIdGrupo(a) - this.obtenerIdGrupo(b) || a.idRegistroConsumible - b.idRegistroConsumible
+        );
         this.aplicarFiltros();
       },
       error: (error) => {
@@ -113,7 +120,9 @@ export class ConsumiblesRegistradosComponent implements OnInit {
     this.crudService.get(endpoint).subscribe({
       next: (response: any) => {
         const data = response || [];
-        this.consumiblesOriginales = data.sort((a: any, b: any) => a.idRegistroConsumible - b.idRegistroConsumible);
+        this.consumiblesOriginales = data.sort(
+          (a: any, b: any) => this.obtenerIdGrupo(a) - this.obtenerIdGrupo(b) || a.idRegistroConsumible - b.idRegistroConsumible
+        );
         this.aplicarFiltros();
       },
       error: (error) => {
@@ -127,27 +136,52 @@ export class ConsumiblesRegistradosComponent implements OnInit {
   aplicarFiltros(): void {
     const texto = this.terminoBusqueda.trim().toLowerCase();
 
-    this.consumibles = this.consumiblesOriginales.filter((item: any) => {
-      const cumpleTipo = !this.filtroTipoConsumible || Number(item.idTipoConsumible) === Number(this.filtroTipoConsumible);
-      const cumpleConsumible = !this.filtroConsumible || Number(item.idConsumible) === Number(this.filtroConsumible);
+    // Agrupar todos los registros por idSolicitud para mostrar solo 1 fila por solicitud
+    const grupos = new Map<number, any[]>();
+    for (const item of this.consumiblesOriginales) {
+      const idGrupo = this.obtenerIdGrupo(item);
+      if (!grupos.has(idGrupo)) {
+        grupos.set(idGrupo, []);
+      }
+      grupos.get(idGrupo)!.push(item);
+    }
+
+    const solicitudesAgrupadas: any[] = [];
+
+    grupos.forEach((itemsGrupo, idGrupo) => {
+      const cumpleTipo = !this.filtroTipoConsumible ||
+        itemsGrupo.some((it: any) => Number(it.idTipoConsumible) === Number(this.filtroTipoConsumible));
+
+      const cumpleConsumible = !this.filtroConsumible ||
+        itemsGrupo.some((it: any) => Number(it.idConsumible) === Number(this.filtroConsumible));
 
       let cumpleTexto = true;
       if (texto) {
-        const folio = this.generarFolio(item.idRegistroConsumible).toLowerCase();
-        cumpleTexto =
-          folio.includes(texto) ||
-          (item.tipoConsumible || '').toLowerCase().includes(texto) ||
-          (item.consumible || '').toLowerCase().includes(texto) ||
-          (item.codigo || '').toLowerCase().includes(texto) ||
-          (item.unidad || '').toLowerCase().includes(texto) ||
-          (item.numeroVale || '').toLowerCase().includes(texto) ||
-          (item.area || '').toLowerCase().includes(texto) ||
-          (item.numeroArea || '').toLowerCase().includes(texto) ||
-          (item.estadoSolicitud || '').toLowerCase().includes(texto);
+        const folio = this.generarFolio(idGrupo).toLowerCase();
+        cumpleTexto = folio.includes(texto) || itemsGrupo.some((it: any) =>
+          (it.tipoConsumible || '').toLowerCase().includes(texto) ||
+          (it.consumible || '').toLowerCase().includes(texto) ||
+          (it.codigo || '').toLowerCase().includes(texto) ||
+          (it.unidad || '').toLowerCase().includes(texto) ||
+          (it.numeroVale || '').toLowerCase().includes(texto) ||
+          (it.area || '').toLowerCase().includes(texto) ||
+          (it.numeroArea || '').toLowerCase().includes(texto) ||
+          (it.estadoSolicitud || '').toLowerCase().includes(texto)
+        );
       }
 
-      return cumpleTipo && cumpleConsumible && cumpleTexto;
+      if (cumpleTipo && cumpleConsumible && cumpleTexto) {
+        solicitudesAgrupadas.push({
+          ...itemsGrupo[0],
+          idSolicitud: idGrupo,
+          totalItems: itemsGrupo.length
+        });
+      }
     });
+
+    this.consumibles = solicitudesAgrupadas.sort(
+      (a: any, b: any) => this.obtenerIdGrupo(a) - this.obtenerIdGrupo(b)
+    );
 
     this.paginaActual = 1;
   }
@@ -169,8 +203,16 @@ export class ConsumiblesRegistradosComponent implements OnInit {
     return `${partes[2]}-${partes[1]}-${partes[0]}`;
   }
 
+  obtenerIdGrupo(item: any): number {
+    return Number(item?.idSolicitud ?? item?.idRegistroConsumible ?? 0);
+  }
+
   generarFolio(id: number): string {
     return `STE-CON-GTI-${id}`;
+  }
+
+  generarFolioItem(item: any): string {
+    return `STE-CON-GTI-${this.obtenerIdGrupo(item)}`;
   }
 
   obtenerUnidadMostrar(item: any): string {
@@ -178,15 +220,20 @@ export class ConsumiblesRegistradosComponent implements OnInit {
     return u.trim().toLowerCase() === 'pieza' ? 'Piezas' : u;
   }
 
-  // --- VISUALIZAR DETALLE (SOLO LECTURA) ---
+  // --- VISUALIZAR DETALLE COMPLETO (SOLO LECTURA) ---
   abrirModalDetalle(item: any): void {
+    const idGrupo = this.obtenerIdGrupo(item);
     this.consumibleDetalle = item;
+    this.itemsMismaSolicitudDetalle = this.consumiblesOriginales.filter(
+      (x: any) => this.obtenerIdGrupo(x) === idGrupo
+    );
     this.mostrarModalDetalle = true;
     document.body.classList.add('modal-open');
   }
 
   cerrarModalDetalle(): void {
     this.consumibleDetalle = null;
+    this.itemsMismaSolicitudDetalle = [];
     this.mostrarModalDetalle = false;
     document.body.classList.remove('modal-open');
   }
@@ -198,7 +245,11 @@ export class ConsumiblesRegistradosComponent implements OnInit {
     }
 
     const hoy = new Date().toISOString().split('T')[0];
+    const idGrupo = this.obtenerIdGrupo(item);
     this.solicitudAtender = item;
+    this.itemsMismaSolicitudAtender = this.consumiblesOriginales.filter(
+      (x: any) => this.obtenerIdGrupo(x) === idGrupo
+    );
     this.datosAtencion = {
       fechaEntrega: hoy,
       numeroVale: item.numeroVale || '',
@@ -211,6 +262,7 @@ export class ConsumiblesRegistradosComponent implements OnInit {
   cerrarModalAtender(): void {
     this.mostrarModalAtender = false;
     this.solicitudAtender = null;
+    this.itemsMismaSolicitudAtender = [];
     this.datosAtencion = {
       fechaEntrega: '',
       numeroVale: '',
@@ -285,15 +337,20 @@ export class ConsumiblesRegistradosComponent implements OnInit {
     });
   }
 
-  // --- ELIMINAR ---
+  // --- ELIMINAR SOLICITUD COMPLETA (TODOS LOS ÍTEMS DEL MISMO ID) ---
   seleccionarConsumible(consumible: any): void {
+    const idGrupo = this.obtenerIdGrupo(consumible);
     this.consumibleSeleccionado = consumible;
+    this.itemsMismaSolicitudEliminar = this.consumiblesOriginales.filter(
+      (x: any) => this.obtenerIdGrupo(x) === idGrupo
+    );
     this.mostrarModalEliminar = true;
     document.body.classList.add('modal-open');
   }
 
   limpiarConsumibleSeleccionado(): void {
     this.consumibleSeleccionado = null;
+    this.itemsMismaSolicitudEliminar = [];
     this.mostrarModalEliminar = false;
     document.body.classList.remove('modal-open');
   }
@@ -301,25 +358,26 @@ export class ConsumiblesRegistradosComponent implements OnInit {
   eliminarConsumible(): void {
     if (!this.consumibleSeleccionado) return;
 
-    const id = this.consumibleSeleccionado.idRegistroConsumible;
+    const itemsAEliminar = this.itemsMismaSolicitudEliminar.length > 0
+      ? this.itemsMismaSolicitudEliminar
+      : [this.consumibleSeleccionado];
 
-    this.crudService.delete(`registro-reparacion/eliminarRegistroConsumible/${id}`).subscribe({
+    const peticiones = itemsAEliminar.map((it: any) =>
+      this.crudService.delete(`registro-reparacion/eliminarRegistroConsumible/${it.idRegistroConsumible}`).pipe(
+        catchError((err) => (err.status === 200 ? of(true) : throwError(() => err)))
+      )
+    );
+
+    forkJoin(peticiones).subscribe({
       next: () => {
         this.limpiarConsumibleSeleccionado();
         this.listarConsumibles();
         this.notificacionesService.actualizarNotificaciones(false);
-        this.snackBar.open('¡Registro eliminado correctamente!', 'Cerrar', { duration: 3000 });
+        this.snackBar.open('¡Solicitud eliminada correctamente!', 'Cerrar', { duration: 3000 });
       },
       error: (error) => {
-        if (error.status === 200) {
-          this.limpiarConsumibleSeleccionado();
-          this.listarConsumibles();
-          this.notificacionesService.actualizarNotificaciones(false);
-          this.snackBar.open('¡Registro eliminado correctamente!', 'Cerrar', { duration: 3000 });
-        } else {
-          console.error('Error al eliminar:', error);
-          this.snackBar.open('Ocurrió un error al intentar eliminar el registro.', 'Cerrar', { duration: 3000 });
-        }
+        console.error('Error al eliminar:', error);
+        this.snackBar.open('Ocurrió un error al intentar eliminar la solicitud.', 'Cerrar', { duration: 3000 });
       }
     });
   }

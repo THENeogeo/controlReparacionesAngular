@@ -4,9 +4,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { CrudService } from './crud.service';
 
 export interface NotificacionConsumible {
-  idRegistroConsumible: number;
+  idSolicitud: number;
   folio: string;
   consumible: string;
+  cantidadArticulos: number;
   unidadesSolicitadas: number;
   unidadMedida: string;
   area: string;
@@ -38,7 +39,6 @@ export class NotificacionesService {
     this.actualizarNotificaciones(false);
 
     if (!this.pollingSub) {
-      // Consulta cada 15 segundos para detectar nuevas solicitudes de otros usuarios
       this.pollingSub = interval(15000).subscribe(() => {
         this.actualizarNotificaciones(true);
       });
@@ -58,47 +58,59 @@ export class NotificacionesService {
         const lista = res || [];
         const leidasSet = this.obtenerLeidasStorage();
 
-        // Filtrar solicitudes en estado Pendiente (idEstadoSolicitud === 2) ordenadas de más reciente a más antigua
-        const pendientes = lista
-          .filter((item: any) => Number(item.idEstadoSolicitud) === 2)
-          .sort((a: any, b: any) => Number(b.idRegistroConsumible) - Number(a.idRegistroConsumible));
+        const pendientes = lista.filter((item: any) => Number(item.idEstadoSolicitud) === 2);
 
-        // Detectar si llegó alguna solicitud nueva después de la carga inicial
+        // Agrupar por idSolicitud para que una solicitud con varios consumibles aparezca como una sola notificación
+        const grupos = new Map<number, any[]>();
+        for (const item of pendientes) {
+          const idGrupo = Number(item.idSolicitud ?? item.idRegistroConsumible);
+          if (!grupos.has(idGrupo)) {
+            grupos.set(idGrupo, []);
+          }
+          grupos.get(idGrupo)!.push(item);
+        }
+
+        const idsOrdenados = Array.from(grupos.keys()).sort((a, b) => b - a);
+
         if (this.cargaInicialCompleta && mostrarAlertaNueva) {
-          const nuevas = pendientes.filter(
-            (item: any) => !this.idsConocidos.has(Number(item.idRegistroConsumible))
-          );
-
-          if (nuevas.length > 0) {
-            const ultima = nuevas[0];
-            const folio = `STE-CON-GTI-${ultima.idRegistroConsumible}`;
+          const nuevosIds = idsOrdenados.filter(id => !this.idsConocidos.has(id));
+          if (nuevosIds.length > 0) {
+            const ultimoId = nuevosIds[0];
+            const itemsGrupo = grupos.get(ultimoId) || [];
+            const resumen = itemsGrupo.length > 1
+              ? `${itemsGrupo.length} consumibles solicitados`
+              : itemsGrupo[0]?.consumible;
             this.snackBar.open(
-              `Nueva solicitud de consumible (${folio}): ${ultima.consumible}`,
+              `Nueva solicitud de consumible (STE-CON-GTI-${ultimoId}): ${resumen}`,
               'Ver',
               { duration: 4500 }
             );
           }
         }
 
-        // Registrar todos los IDs actuales como conocidos
-        pendientes.forEach((item: any) => this.idsConocidos.add(Number(item.idRegistroConsumible)));
+        idsOrdenados.forEach(id => this.idsConocidos.add(id));
         this.cargaInicialCompleta = true;
 
-        const notificaciones: NotificacionConsumible[] = pendientes.map((item: any) => {
-          const id = Number(item.idRegistroConsumible);
-          const u = item.consumibleUnidad || 'Piezas';
+        const notificaciones: NotificacionConsumible[] = idsOrdenados.map(idGrupo => {
+          const itemsGrupo = grupos.get(idGrupo)!;
+          const primero = itemsGrupo[0];
+          const u = primero.consumibleUnidad || 'Piezas';
           const unidadMedida = u.trim().toLowerCase() === 'pieza' ? 'Piezas' : u;
+          const descripcion = itemsGrupo.length > 1
+            ? `${primero.consumible} (+${itemsGrupo.length - 1} más)`
+            : `${primero.consumible} (${primero.unidadesSolicitadas || 1} ${unidadMedida})`;
 
           return {
-            idRegistroConsumible: id,
-            folio: `STE-CON-GTI-${id}`,
-            consumible: item.consumible || 'Consumible',
-            unidadesSolicitadas: item.unidadesSolicitadas || 1,
+            idSolicitud: idGrupo,
+            folio: `STE-CON-GTI-${idGrupo}`,
+            consumible: descripcion,
+            cantidadArticulos: itemsGrupo.length,
+            unidadesSolicitadas: primero.unidadesSolicitadas || 1,
             unidadMedida,
-            area: item.area || 'Sin área',
-            numeroArea: item.numeroArea || '',
-            fechaRegistro: this.formatearFecha(item.fechaRegistro),
-            leida: leidasSet.has(id)
+            area: primero.area || 'Sin área',
+            numeroArea: primero.numeroArea || '',
+            fechaRegistro: this.formatearFecha(primero.fechaRegistro),
+            leida: leidasSet.has(idGrupo)
           };
         });
 
@@ -109,13 +121,13 @@ export class NotificacionesService {
     });
   }
 
-  marcarComoLeida(idRegistroConsumible: number): void {
+  marcarComoLeida(idSolicitud: number): void {
     const leidasSet = this.obtenerLeidasStorage();
-    leidasSet.add(Number(idRegistroConsumible));
+    leidasSet.add(Number(idSolicitud));
     this.guardarLeidasStorage(leidasSet);
 
     const actualizadas = this.notificacionesSubject.value.map(n =>
-      n.idRegistroConsumible === Number(idRegistroConsumible) ? { ...n, leida: true } : n
+      n.idSolicitud === Number(idSolicitud) ? { ...n, leida: true } : n
     );
     this.notificacionesSubject.next(actualizadas);
     this.noLeidasSubject.next(actualizadas.filter(n => !n.leida).length);
@@ -123,7 +135,7 @@ export class NotificacionesService {
 
   marcarTodasComoLeidas(): void {
     const leidasSet = this.obtenerLeidasStorage();
-    this.notificacionesSubject.value.forEach(n => leidasSet.add(n.idRegistroConsumible));
+    this.notificacionesSubject.value.forEach(n => leidasSet.add(n.idSolicitud));
     this.guardarLeidasStorage(leidasSet);
 
     const actualizadas = this.notificacionesSubject.value.map(n => ({ ...n, leida: true }));

@@ -81,7 +81,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
 
   seleccionarNotificacion(notif: NotificacionConsumible): void {
-    this.notificacionesService.marcarComoLeida(notif.idRegistroConsumible);
+    this.notificacionesService.marcarComoLeida(notif.idSolicitud);
     this.menuNotificacionesAbierto = false;
     this.router.navigate(['/consumibles']);
   }

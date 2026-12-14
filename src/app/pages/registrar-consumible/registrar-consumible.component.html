@@ -8,22 +8,22 @@
   <!-- Cuerpo -->
   <div class="card-body" style="background-color: #e5e5e5;">
     <!-- Barra de botones -->
-    <div class="mb-4">
+    <div class="mb-4 d-flex flex-wrap gap-2">
       <button
         type="button"
-        class="btn btn-dark px-3 py-2 fw-semibold me-2"
+        class="btn btn-dark px-3 py-2 fw-semibold"
         style="border-radius: 4px;"
         routerLink="/dashboard">
         <i class="fa fa-arrow-left me-2"></i> Regresar
       </button>
 
-      <!-- <button
+      <button
         type="button"
         class="btn btn-outline-success px-3 py-2 fw-semibold"
         style="border-radius: 4px;"
         routerLink="/consumibles">
         <i class="fa fa-list me-2"></i> Consumibles registrados
-      </button> -->
+      </button>
     </div>
 
     <!-- Información -->
@@ -33,8 +33,8 @@
       <div>
         <h4 class="mb-1 text-dark">Realizar solicitud de consumible</h4>
         <p class="mb-0 text-dark">
-          <!-- <i class="fa fa-plus me-1"></i> -->
-          <strong>*</strong>Completa la información del formulario para realizar la solicitud de un consumible. Asegúrate de ingresar los datos correctamente antes de enviar la solicitud.
+          <strong>*</strong>
+          Completa la información del formulario para realizar la solicitud de uno o varios consumibles bajo el mismo folio. Asegúrate de ingresar los datos correctamente antes de enviar la solicitud.
         </p>
       </div>
     </div>
@@ -43,181 +43,143 @@
     <form [formGroup]="formConsumible">
 
       <!-- SECCIÓN 1: Información del consumible -->
-      <div class="d-flex align-items-center mb-3 mt-2">
-        <span class="badge bg-primary rounded-circle p-2 fs-5 me-2" style="width: 35px; height: 35px;">1</span>
-        <div>
-          <h5 class="m-0 fw-bold text-dark">Información del consumible</h5>
-          <small class="text-muted">Selecciona el tipo de consumible, el artículo, las unidades solicitadas e ingresa el código, unidad y vale.</small>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 mt-2">
+        <div class="d-flex align-items-center">
+          <span class="badge bg-primary rounded-circle p-2 fs-5 me-2" style="width: 35px; height: 35px;">1</span>
+          <div>
+            <h5 class="m-0 fw-bold text-dark">Información del consumible</h5>
+            <small class="text-muted">Selecciona el tipo de consumible, el artículo, las unidades solicitadas e ingresa el código y unidad.</small>
+          </div>
         </div>
+
+        <button
+          type="button"
+          class="btn btn-success btn-sm px-3 py-2 fw-semibold shadow-sm text-white"
+          (click)="agregarOtroConsumible()">
+          <i class="fa fa-plus-circle me-1"></i> Solicitar otro consumible
+        </button>
       </div>
 
-      <!-- Nivel 1: Tipo de consumible, Consumible, Unidades solicitadas y Unidades disponibles -->
-      <div class="row g-3 mb-3">
-        <div class="col-md-3">
-          <label class="form-label small fw-semibold">Tipo de consumible <span class="text-danger">*</span></label>
-          <select
-            class="form-select bg-light"
-            formControlName="idTipoConsumible"
-            (change)="onTipoConsumibleChange()"
-            [ngClass]="{'is-invalid': formConsumible.get('idTipoConsumible')?.invalid && formConsumible.get('idTipoConsumible')?.touched}">
-            <option value="">Selecciona una opción</option>
-            <option *ngFor="let tipo of tiposConsumibles" [value]="tipo.idTipoConsumible">
-              {{ tipo.tipoConsumibleDescripcion }}
-            </option>
-          </select>
+      <!-- Lista dinámica de bloques de consumibles (sin contorno blanco) -->
+      <div formArrayName="items" class="mb-4">
+        <div
+          *ngFor="let itemGroup of itemsFormArray.controls; let i = index"
+          [formGroupName]="i"
+          [ngClass]="itemsFormArray.length > 1 ? 'rounded-3 p-3 mb-3' : 'mb-2'"
+          [ngStyle]="itemsFormArray.length > 1 ? {'border': '1px solid rgba(128, 128, 128, 0.25)'} : {}">
+
+          <!-- Encabezado del bloque cuando hay más de 1 artículo -->
+          <div *ngIf="itemsFormArray.length > 1" class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid rgba(128, 128, 128, 0.2);">
+            <span class="badge bg-primary px-3 py-2">
+              <i class="fa fa-box-open me-1"></i> Consumible #{{ i + 1 }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm fw-semibold"
+              (click)="eliminarConsumibleFila(i)"
+              title="Quitar este consumible de la solicitud">
+              <i class="fa fa-trash me-1"></i> Quitar
+            </button>
+          </div>
+
+          <!-- Fila 1 del bloque: Tipo de consumible, Consumible, Código, Unidad -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Tipo de consumible <span class="text-danger">*</span></label>
+              <select
+                class="form-select bg-light"
+                formControlName="idTipoConsumible"
+                (change)="onTipoConsumibleChange(i)"
+                [ngClass]="{'is-invalid': itemGroup.get('idTipoConsumible')?.invalid && itemGroup.get('idTipoConsumible')?.touched}">
+                <option value="">Selecciona una opción</option>
+                <option *ngFor="let tipo of tiposConsumibles" [value]="tipo.idTipoConsumible">
+                  {{ tipo.tipoConsumibleDescripcion }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Consumible <span class="text-danger">*</span></label>
+              <select
+                class="form-select bg-light"
+                formControlName="idConsumible"
+                (change)="onConsumibleChange(i)"
+                [ngClass]="{'is-invalid': itemGroup.get('idConsumible')?.invalid && itemGroup.get('idConsumible')?.touched}">
+                <option value="">Selecciona una opción</option>
+                <option *ngFor="let cons of consumiblesPorFila[i]" [value]="cons.idConsumible">
+                  {{ cons.consumibleDescripcion }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold">Código <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control bg-light"
+                formControlName="codigo"
+                maxlength="30"
+                placeholder="Ej. 9319112"
+                [ngClass]="{'is-invalid': itemGroup.get('codigo')?.invalid && itemGroup.get('codigo')?.touched}">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Unidad <span class="text-danger">*</span></label>
+              <select
+                class="form-select bg-light"
+                formControlName="unidad"
+                [ngClass]="{'is-invalid': itemGroup.get('unidad')?.invalid && itemGroup.get('unidad')?.touched}">
+                <option value="">Selecciona un modelo de impresora</option>
+                <option *ngFor="let mod of modelosImpresora" [value]="mod.descripcion">
+                  {{ mod.marca?.descripcion ? mod.marca.descripcion + ' - ' + mod.descripcion : mod.descripcion }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Fila 2 del bloque: Unidades solicitadas y Unidades disponibles -->
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Unidades solicitadas <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                min="1"
+                class="form-control bg-light"
+                formControlName="unidadesSolicitadas"
+                placeholder="Ej. 1"
+                (input)="actualizarVistaStock(i)"
+                (change)="actualizarVistaStock(i)"
+                [ngClass]="{'is-invalid': (itemGroup.get('unidadesSolicitadas')?.invalid && itemGroup.get('unidadesSolicitadas')?.touched) || excedeStock(i)}">
+              <small *ngIf="excedeStock(i)" class="text-danger fw-semibold">
+                <i class="fa fa-exclamation-triangle me-1"></i> Máx. {{ getStockDisponibleReal(i) }} disponibles.
+              </small>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Unidades disponibles</label>
+              <input
+                type="text"
+                class="form-control fw-bold"
+                formControlName="unidadesDisponibles"
+                placeholder="Sin seleccionar"
+                readonly
+                [ngClass]="{
+                  'text-success border-success': getStockRestante(i) !== null && getStockRestante(i)! > 0,
+                  'text-warning border-warning': getStockRestante(i) === 0 && getStockDisponibleReal(i) !== null && getStockDisponibleReal(i)! > 0,
+                  'text-danger border-danger': getStockDisponibleReal(i) === 0 || (getStockRestante(i) !== null && getStockRestante(i)! < 0)
+                }">
+              <small *ngIf="getStockDisponibleReal(i) === 0" class="text-danger fw-semibold">
+                <i class="fa fa-exclamation-circle me-1"></i> Sin existencias disponibles.
+              </small>
+            </div>
+          </div>
         </div>
-
-        <div class="col-md-3">
-          <label class="form-label small fw-semibold">Consumible <span class="text-danger">*</span></label>
-          <select
-            class="form-select bg-light"
-            formControlName="idConsumible"
-            (change)="onConsumibleChange()"
-            [ngClass]="{'is-invalid': formConsumible.get('idConsumible')?.invalid && formConsumible.get('idConsumible')?.touched}">
-            <option value="">Selecciona una opción</option>
-            <option *ngFor="let cons of consumibles" [value]="cons.idConsumible">
-              {{ cons.consumibleDescripcion }}
-            </option>
-          </select>
-        </div>
-
-        <div class="col-md-3">
-          <label class="form-label small fw-semibold">Código <span class="text-danger">*</span></label>
-          <input
-            type="text"
-            class="form-control bg-light"
-            formControlName="codigo"
-            maxlength="30"
-            placeholder="Ej. 9319112"
-            [ngClass]="{'is-invalid': formConsumible.get('codigo')?.invalid && formConsumible.get('codigo')?.touched}">
-        </div>
-
-        <div class="col-md-3">
-          <label class="form-label small fw-semibold">Unidad <span class="text-danger">*</span></label>
-          <select
-            class="form-select bg-light"
-            formControlName="unidad"
-            [ngClass]="{'is-invalid': formConsumible.get('unidad')?.invalid && formConsumible.get('unidad')?.touched}">
-            <option value="">Selecciona un modelo de impresora</option>
-            <option *ngFor="let mod of modelosImpresora" [value]="mod.descripcion">
-              {{ mod.marca?.descripcion ? mod.marca.descripcion + ' - ' + mod.descripcion : mod.descripcion }}
-            </option>
-          </select>
-        </div>
-
-        <!-- <div class="col-md-2">
-          <label class="form-label small fw-semibold">Unidades solicitadas <span class="text-danger">*</span></label>
-          <input
-            type="number"
-            min="1"
-            class="form-control bg-light"
-            formControlName="unidadesSolicitadas"
-            placeholder="Ej. 1"
-            (input)="actualizarVistaStock()"
-            (change)="actualizarVistaStock()"
-            [ngClass]="{'is-invalid': (formConsumible.get('unidadesSolicitadas')?.invalid && formConsumible.get('unidadesSolicitadas')?.touched) || excedeStock}">
-          <small *ngIf="excedeStock" class="text-danger fw-semibold">
-            <i class="fa fa-exclamation-triangle me-1"></i> Máx. {{ stockActual }} disponibles.
-          </small>
-        </div>
-
-        <div class="col-md-3">
-          <label class="form-label small fw-semibold">Unidades disponibles</label>
-          <input
-            type="text"
-            class="form-control fw-bold"
-            formControlName="unidadesDisponibles"
-            placeholder="Sin seleccionar"
-            readonly
-            [ngClass]="{
-              'text-success border-success': stockRestante !== null && stockRestante > 0,
-              'text-warning border-warning': stockRestante === 0 && stockActual !== null && stockActual > 0,
-              'text-danger border-danger': stockActual === 0 || (stockRestante !== null && stockRestante < 0)
-            }">
-          <small *ngIf="stockActual === 0" class="text-danger fw-semibold">
-            <i class="fa fa-exclamation-circle me-1"></i> Sin existencias en inventario.
-          </small>
-        </div> -->
-      </div>
-
-      <!-- Nivel 2: Unidades solicitadas, unidades disponibles -->
-       <div class="row g-3 mb-4">
-        <div class="col-md-3">
-          <label class="form-label small fw-semibold">Unidades solicitadas <span class="text-danger">*</span></label>
-          <input
-            type="number"
-            min="1"
-            class="form-control bg-light"
-            formControlName="unidadesSolicitadas"
-            placeholder="Ej. 1"
-            (input)="actualizarVistaStock()"
-            (change)="actualizarVistaStock()"
-            [ngClass]="{'is-invalid': (formConsumible.get('unidadesSolicitadas')?.invalid && formConsumible.get('unidadesSolicitadas')?.touched) || excedeStock}">
-          <small *ngIf="excedeStock" class="text-danger fw-semibold">
-            <i class="fa fa-exclamation-triangle me-1"></i> Máx. {{ stockActual }} disponibles.
-          </small>
-        </div>
-
-        <div class="col-md-3">
-          <label class="form-label small fw-semibold">Unidades disponibles</label>
-          <input
-            type="text"
-            class="form-control fw-bold"
-            formControlName="unidadesDisponibles"
-            placeholder="Sin seleccionar"
-            readonly
-            [ngClass]="{
-              'text-success border-success': stockRestante !== null && stockRestante > 0,
-              'text-warning border-warning': stockRestante === 0 && stockActual !== null && stockActual > 0,
-              'text-danger border-danger': stockActual === 0 || (stockRestante !== null && stockRestante < 0)
-            }">
-          <small *ngIf="stockActual === 0" class="text-danger fw-semibold">
-            <i class="fa fa-exclamation-circle me-1"></i> Sin existencias en inventario.
-          </small>
-        </div>
-       </div>
-
-      <!-- Nivel 3: Código, Unidad (Modelos de impresora) y Número de vale -->
-      <div class="row g-3 mb-4">
-        <!-- <div class="col-md-3">
-          <label class="form-label small fw-semibold">Código <span class="text-danger">*</span></label>
-          <input
-            type="text"
-            class="form-control bg-light"
-            formControlName="codigo"
-            maxlength="30"
-            placeholder="Ej. 9319112"
-            [ngClass]="{'is-invalid': formConsumible.get('codigo')?.invalid && formConsumible.get('codigo')?.touched}">
-        </div> -->
-
-        <!-- <div class="col-md-4">
-          <label class="form-label small fw-semibold">Unidad <span class="text-danger">*</span></label>
-          <select
-            class="form-select bg-light"
-            formControlName="unidad"
-            [ngClass]="{'is-invalid': formConsumible.get('unidad')?.invalid && formConsumible.get('unidad')?.touched}">
-            <option value="">Selecciona un modelo de impresora</option>
-            <option *ngFor="let mod of modelosImpresora" [value]="mod.descripcion">
-              {{ mod.marca?.descripcion ? mod.marca.descripcion + ' - ' + mod.descripcion : mod.descripcion }}
-            </option>
-          </select>
-        </div> -->
-
-        <!-- <div class="col-md-3">
-          <label class="form-label small fw-semibold">Número de vale <span class="text-danger">*</span></label>
-          <input
-            type="text"
-            class="form-control bg-light"
-            formControlName="numeroVale"
-            maxlength="30"
-            placeholder="Ej. 00125"
-            [ngClass]="{'is-invalid': formConsumible.get('numeroVale')?.invalid && formConsumible.get('numeroVale')?.touched}">
-        </div> -->
       </div>
 
       <hr class="text-muted mb-4">
 
-      <!-- SECCIÓN 2: Detalles del registro -->
+      <!-- SECCIÓN 2: Detalles de la solicitud -->
       <div class="d-flex align-items-center mb-3">
         <span class="badge bg-primary rounded-circle p-2 fs-5 me-2" style="width: 35px; height: 35px;">2</span>
         <div>
@@ -226,7 +188,7 @@
         </div>
       </div>
 
-      <div class="row g-3 mb-4">
+      <div class="row g-3 mb-3">
         <div class="col-md-3">
           <label class="form-label small fw-semibold">Número de vale <span class="text-danger">*</span></label>
           <input
@@ -239,10 +201,9 @@
         </div>
       </div>
 
-
       <div class="row g-3 mb-4">
         <div class="col-12">
-          <label class="form-label small fw-semibold">Descripción</label>
+          <label class="form-label small fw-semibold">Descripción <span class="text-danger">*</span></label>
           <textarea
             class="form-control bg-light"
             rows="3"
@@ -303,11 +264,11 @@
 
       <!-- BOTONES -->
       <div class="d-flex justify-content-between mt-4">
-        <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="mostrarModal = true">
+        <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="mostrarModal = true" [disabled]="guardando">
           <i class="fa fa-eraser me-2"></i> Limpiar formulario
         </button>
-        <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" (click)="guardarConsumible()">
-          <i class="fa fa-cart-plus me-2"></i> Solicitar consumible
+        <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" (click)="guardarConsumible()" [disabled]="guardando">
+          <i class="fa fa-save me-2"></i> {{ guardando ? 'Guardando...' : 'Guardar solicitud' }}
         </button>
       </div>
 
@@ -331,7 +292,7 @@
       </div>
       <div class="modal-body text-dark px-4 py-4 fs-6">
         ¿Estás seguro de que deseas limpiar todo el formulario? <br>
-        <span class="text-muted small">Se perderán todos los datos que hayas ingresado.</span>
+        <span class="text-muted small">Se perderán todos los datos y consumibles que hayas agregado.</span>
       </div>
       <div class="modal-footer border-top-0 bg-light rounded-bottom-4">
         <button type="button" class="btn btn-outline-secondary px-4 fw-semibold" (click)="mostrarModal = false">
