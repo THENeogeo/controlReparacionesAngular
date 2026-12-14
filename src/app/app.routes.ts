@@ -43,7 +43,7 @@ export const routes: Routes = [
         component: RegistrarConsumibleComponent
       },
       {
-        path: 'consumibles',
+        path: 'consumibles-registrados',
         component: ConsumiblesRegistradosComponent
       },
       {

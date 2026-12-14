@@ -327,7 +327,7 @@ export class RegistrarConsumibleComponent implements OnInit {
           ? `Solicitud con ${payloads.length} consumibles registrada bajo el mismo ID en estado Pendiente.`
           : 'Solicitud registrada en estado Pendiente.';
         this.snackBar.open(msg, 'Cerrar', { duration: 3500 });
-        this.router.navigate(['/consumibles']);
+        this.router.navigate(['/consumibles-registrados']);
       },
       error: (err) => {
         this.guardando = false;

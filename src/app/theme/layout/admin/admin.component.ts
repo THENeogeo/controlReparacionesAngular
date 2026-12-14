@@ -83,7 +83,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   seleccionarNotificacion(notif: NotificacionConsumible): void {
     this.notificacionesService.marcarComoLeida(notif.idSolicitud);
     this.menuNotificacionesAbierto = false;
-    this.router.navigate(['/consumibles']);
+    this.router.navigate(['/consumibles-registrados']);
   }
 
   marcarTodasNotificacionesLeidas(): void {
@@ -92,7 +92,7 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   irAListadoConsumibles(): void {
     this.menuNotificacionesAbierto = false;
-    this.router.navigate(['/consumibles']);
+    this.router.navigate(['/consumibles-registrados']);
   }
 
   // ==========================================
