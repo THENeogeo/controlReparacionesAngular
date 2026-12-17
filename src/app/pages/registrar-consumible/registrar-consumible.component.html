@@ -21,7 +21,7 @@
         type="button"
         class="btn btn-outline-success px-3 py-2 fw-semibold"
         style="border-radius: 4px;"
-        routerLink="/consumibles-registrados">
+        routerLink="/consumibles">
         <i class="fa fa-list me-2"></i> Consumibles registrados
       </button>
     </div>
@@ -34,7 +34,7 @@
         <h4 class="mb-1 text-dark">Realizar solicitud de consumible</h4>
         <p class="mb-0 text-dark">
           <strong>*</strong>
-          Completa la información del formulario para realizar la solicitud de uno o varios consumibles bajo el mismo folio. Asegúrate de ingresar los datos correctamente antes de enviar la solicitud.
+          Completa la información del formulario para realizar la solicitud de uno o varios consumibles bajo el mismo folio. Cada área tiene derecho a <strong>3 solicitudes por año</strong>.
         </p>
       </div>
     </div>
@@ -55,24 +55,30 @@
         <button
           type="button"
           class="btn btn-success btn-sm px-3 py-2 fw-semibold shadow-sm text-white"
-          (click)="agregarOtroConsumible()">
+          (click)="agregarOtroConsumible()"
+          [disabled]="guardando || limiteAnualAlcanzado || !quedanTiposDisponibles">
           <i class="fa fa-plus-circle me-1"></i> Solicitar otro consumible
         </button>
       </div>
 
-      <!-- Lista dinámica de bloques de consumibles (sin contorno blanco) -->
+      <!-- Lista dinámica de bloques de consumibles -->
       <div formArrayName="items" class="mb-4">
         <div
           *ngFor="let itemGroup of itemsFormArray.controls; let i = index"
           [formGroupName]="i"
           [ngClass]="itemsFormArray.length > 1 ? 'rounded-3 p-3 mb-3' : 'mb-2'"
-          [ngStyle]="itemsFormArray.length > 1 ? {'border': '1px solid rgba(128, 128, 128, 0.25)'} : {}">
+          [ngStyle]="itemsFormArray.length > 1 ? {'border': '1px solid rgba(128, 128, 128, 0.25)', 'opacity': esBloqueBloqueado(i) ? '0.88' : '1'} : {}">
 
           <!-- Encabezado del bloque cuando hay más de 1 artículo -->
           <div *ngIf="itemsFormArray.length > 1" class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid rgba(128, 128, 128, 0.2);">
-            <span class="badge bg-primary px-3 py-2">
-              <i class="fa fa-box-open me-1"></i> Consumible #{{ i + 1 }}
-            </span>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary px-3 py-2">
+                <i class="fa fa-box-open me-1"></i> Consumible #{{ i + 1 }}
+              </span>
+              <span *ngIf="esBloqueBloqueado(i)" class="badge bg-secondary px-2 py-2">
+                <i class="fa fa-lock me-1"></i> Bloqueado
+              </span>
+            </div>
 
             <button
               type="button"
@@ -93,8 +99,11 @@
                 (change)="onTipoConsumibleChange(i)"
                 [ngClass]="{'is-invalid': itemGroup.get('idTipoConsumible')?.invalid && itemGroup.get('idTipoConsumible')?.touched}">
                 <option value="">Selecciona una opción</option>
-                <option *ngFor="let tipo of tiposConsumibles" [value]="tipo.idTipoConsumible">
-                  {{ tipo.tipoConsumibleDescripcion }}
+                <option
+                  *ngFor="let tipo of tiposConsumibles"
+                  [value]="tipo.idTipoConsumible"
+                  [disabled]="tipoConsumibleYaSeleccionado(tipo.idTipoConsumible, i)">
+                  {{ tipo.tipoConsumibleDescripcion }}{{ tipoConsumibleYaSeleccionado(tipo.idTipoConsumible, i) ? ' (Ya seleccionado)' : '' }}
                 </option>
               </select>
             </div>
@@ -107,8 +116,11 @@
                 (change)="onConsumibleChange(i)"
                 [ngClass]="{'is-invalid': itemGroup.get('idConsumible')?.invalid && itemGroup.get('idConsumible')?.touched}">
                 <option value="">Selecciona una opción</option>
-                <option *ngFor="let cons of consumiblesPorFila[i]" [value]="cons.idConsumible">
-                  {{ cons.consumibleDescripcion }}
+                <option
+                  *ngFor="let cons of consumiblesPorFila[i]"
+                  [value]="cons.idConsumible"
+                  [disabled]="consumibleYaSeleccionado(cons.idConsumible, i)">
+                  {{ cons.consumibleDescripcion }}{{ consumibleYaSeleccionado(cons.idConsumible, i) ? ' (Ya seleccionado)' : '' }}
                 </option>
               </select>
             </div>
@@ -138,7 +150,7 @@
             </div>
           </div>
 
-          <!-- Fila 2 del bloque: Unidades solicitadas y Unidades disponibles -->
+          <!-- Fila 2 del bloque: Unidades solicitadas -->
           <div class="row g-3">
             <div class="col-md-3">
               <label class="form-label small fw-semibold">Unidades solicitadas <span class="text-danger">*</span></label>
@@ -148,29 +160,9 @@
                 class="form-control bg-light"
                 formControlName="unidadesSolicitadas"
                 placeholder="Ej. 1"
-                (input)="actualizarVistaStock(i)"
-                (change)="actualizarVistaStock(i)"
                 [ngClass]="{'is-invalid': (itemGroup.get('unidadesSolicitadas')?.invalid && itemGroup.get('unidadesSolicitadas')?.touched) || excedeStock(i)}">
               <small *ngIf="excedeStock(i)" class="text-danger fw-semibold">
-                <i class="fa fa-exclamation-triangle me-1"></i> Máx. {{ getStockDisponibleReal(i) }} disponibles.
-              </small>
-            </div>
-
-            <div class="col-md-3">
-              <label class="form-label small fw-semibold">Unidades disponibles</label>
-              <input
-                type="text"
-                class="form-control fw-bold"
-                formControlName="unidadesDisponibles"
-                placeholder="Sin seleccionar"
-                readonly
-                [ngClass]="{
-                  'text-success border-success': getStockRestante(i) !== null && getStockRestante(i)! > 0,
-                  'text-warning border-warning': getStockRestante(i) === 0 && getStockDisponibleReal(i) !== null && getStockDisponibleReal(i)! > 0,
-                  'text-danger border-danger': getStockDisponibleReal(i) === 0 || (getStockRestante(i) !== null && getStockRestante(i)! < 0)
-                }">
-              <small *ngIf="getStockDisponibleReal(i) === 0" class="text-danger fw-semibold">
-                <i class="fa fa-exclamation-circle me-1"></i> Sin existencias disponibles.
+                <i class="fa fa-exclamation-triangle me-1"></i> Máx. {{ stockPorFila[i] }} disponibles.
               </small>
             </div>
           </div>
@@ -216,12 +208,12 @@
 
       <hr class="text-muted mb-4">
 
-      <!-- SECCIÓN 3: Área, número de área y fecha de registro -->
+      <!-- SECCIÓN 3: Área, número de área, fecha de registro y solicitudes restantes -->
       <div class="d-flex align-items-center mb-3">
         <span class="badge bg-primary rounded-circle p-2 fs-5 me-2" style="width: 35px; height: 35px;">3</span>
         <div>
           <h5 class="m-0 fw-bold text-dark">Información adicional</h5>
-          <small class="text-muted">Área solicitante, número de área y fecha de registro.</small>
+          <small class="text-muted">Área solicitante, número de área y fecha de registro (máximo 3 solicitudes por año).</small>
         </div>
       </div>
 
@@ -231,6 +223,7 @@
           <select
             class="form-select bg-light"
             formControlName="idArea"
+            (change)="onAreaChange()"
             [ngClass]="{'is-invalid': formConsumible.get('idArea')?.invalid && formConsumible.get('idArea')?.touched}">
             <option value="">Selecciona un área</option>
             <option *ngFor="let area of areas" [value]="area.idArea">
@@ -240,14 +233,13 @@
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small fw-semibold">Número de área <span class="text-danger">*</span></label>
+          <label class="form-label small fw-semibold">Número de área</label>
           <input
             type="text"
-            class="form-control bg-light"
+            class="form-control fw-bold"
             formControlName="numeroArea"
-            maxlength="30"
-            placeholder="Ej. 12"
-            [ngClass]="{'is-invalid': formConsumible.get('numeroArea')?.invalid && formConsumible.get('numeroArea')?.touched}">
+            placeholder="Sin seleccionar"
+            readonly>
         </div>
       </div>
 
@@ -258,8 +250,75 @@
             type="date"
             class="form-control bg-light"
             formControlName="fechaRegistro"
+            (change)="onFechaRegistroChange()"
             [ngClass]="{'is-invalid': formConsumible.get('fechaRegistro')?.invalid && formConsumible.get('fechaRegistro')?.touched}">
         </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">
+            Solicitudes restantes ({{ anioConsultaSolicitudes }})
+          </label>
+          <div
+            class="form-control fw-bold d-flex align-items-center justify-content-between"
+            [ngStyle]="estiloCuadroRestantes">
+            <span *ngIf="consultandoDisponibilidad" class="small">
+              <i class="fa fa-spinner fa-spin me-2"></i> Consultando...
+            </span>
+            <span *ngIf="!consultandoDisponibilidad && solicitudesRestantes === null" class="text-muted fw-normal">
+              Sin seleccionar
+            </span>
+            <span *ngIf="!consultandoDisponibilidad && solicitudesRestantes !== null">
+              {{ solicitudesRestantes }} de {{ limiteAnual }}
+            </span>
+            <span
+              *ngIf="!consultandoDisponibilidad && solicitudesRestantes !== null"
+              class="badge rounded-pill text-white px-2 py-1"
+              style="font-size: 0.72rem;"
+              [ngStyle]="{'background-color': colorEstadoRestantes}">
+              {{ textoEstadoRestantes }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso únicamente cuando queda la última solicitud (1 de 3) -->
+      <div
+        *ngIf="!consultandoDisponibilidad && esUltimaSolicitud"
+        class="rounded-3 px-3 py-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2"
+        style="background-color: rgba(217, 119, 6, 0.18); border: 1px solid #d97706; border-left: 5px solid #d97706;">
+        <div class="d-flex align-items-center">
+          <i class="fa fa-exclamation-triangle fs-5 me-3" style="color: #d97706;"></i>
+          <div>
+            <div class="fw-bold">¡Atención! Última solicitud disponible en {{ anioConsultaSolicitudes }}</div>
+            <div class="small">
+              Esta área ya realizó <strong>{{ solicitudesRealizadas }} de {{ limiteAnual }}</strong> solicitudes.
+              La que estás por registrar será la <strong>última solicitud que tendrá disponible en el año en curso</strong>.
+            </div>
+          </div>
+        </div>
+        <span class="badge rounded-pill px-3 py-2 text-white" style="background-color: #d97706;">
+          1 restante (Última)
+        </span>
+      </div>
+
+      <!-- Aviso cuando ya no quedan solicitudes disponibles (0 de 3) -->
+      <div
+        *ngIf="!consultandoDisponibilidad && limiteAnualAlcanzado"
+        class="rounded-3 px-3 py-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2"
+        style="background-color: rgba(220, 38, 38, 0.16); border: 1px solid #dc2626; border-left: 5px solid #dc2626;">
+        <div class="d-flex align-items-center">
+          <i class="fa fa-ban fs-5 me-3" style="color: #dc2626;"></i>
+          <div>
+            <div class="fw-bold">Límite anual de solicitudes alcanzado ({{ anioConsultaSolicitudes }})</div>
+            <div class="small">
+              Esta área ya realizó sus <strong>{{ limiteAnual }} solicitudes permitidas</strong> para el año {{ anioConsultaSolicitudes }}
+              y no le quedan solicitudes disponibles hasta el próximo año.
+            </div>
+          </div>
+        </div>
+        <span class="badge rounded-pill px-3 py-2 text-white" style="background-color: #dc2626;">
+          0 restantes
+        </span>
       </div>
 
       <!-- BOTONES -->
@@ -267,7 +326,11 @@
         <button type="button" class="btn btn-secondary px-4 fw-semibold" (click)="mostrarModal = true" [disabled]="guardando">
           <i class="fa fa-eraser me-2"></i> Limpiar formulario
         </button>
-        <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" (click)="guardarConsumible()" [disabled]="guardando">
+        <button
+          type="button"
+          class="btn btn-primary px-4 fw-semibold shadow-sm"
+          (click)="guardarConsumible()"
+          [disabled]="guardando || consultandoDisponibilidad || limiteAnualAlcanzado">
           <i class="fa fa-save me-2"></i> {{ guardando ? 'Guardando...' : 'Guardar solicitud' }}
         </button>
       </div>
